@@ -1,0 +1,31 @@
+{
+  "_note": "Exemples few-shot du prompt. Les 3 premiers (wolof) viennent de l'équipe : a_valider = true, à FAIRE VALIDER par un locuteur wolof. Les autres sont en français. Ne pas réutiliser ces messages dans le CSV d'évaluation (ils fausseraient la mesure).",
+  "exemples": [
+    {"message": "Forage bi yàqu na, ndox amul.", "a_valider": true,
+     "sortie": {"intention": "PANNE", "equipement": "forage", "village_cite": null, "langue": "wo", "confiance": 0.95, "resume_fr": "Le forage est en panne, il n'y a plus d'eau."}},
+    {"message": "Doom juddu na tay ci sunu kër.", "a_valider": true,
+     "sortie": {"intention": "NAISSANCE", "equipement": null, "village_cite": null, "langue": "wo", "confiance": 0.95, "resume_fr": "Une naissance a eu lieu aujourd'hui dans la famille."}},
+    {"message": "Boroom kër gi faatu na.", "a_valider": true,
+     "sortie": {"intention": "DECES", "equipement": null, "village_cite": null, "langue": "wo", "confiance": 0.95, "resume_fr": "Le chef de famille est décédé."}},
+    {"message": "Le forage est en panne depuis ce matin, on n'a plus d'eau", "a_valider": false,
+     "sortie": {"intention": "PANNE", "equipement": "forage", "village_cite": null, "langue": "fr", "confiance": 0.95, "resume_fr": "Le forage est en panne depuis ce matin."}},
+    {"message": "Lampadaire eteint devant la mosquee de Ndiasse", "a_valider": false,
+     "sortie": {"intention": "PANNE", "equipement": "lampadaire", "village_cite": "Ndiasse", "langue": "fr", "confiance": 0.9, "resume_fr": "Un lampadaire est éteint devant la mosquée de Ndiasse."}},
+    {"message": "L'ecole n'a plus d'eau", "a_valider": false,
+     "sortie": {"intention": "PANNE", "equipement": "ecole", "village_cite": null, "langue": "fr", "confiance": 0.9, "resume_fr": "L'école n'a plus d'eau."}},
+    {"message": "Poste de sante sans courant", "a_valider": false,
+     "sortie": {"intention": "PANNE", "equipement": "poste_sante", "village_cite": null, "langue": "fr", "confiance": 0.9, "resume_fr": "Le poste de santé n'a pas de courant."}},
+    {"message": "Le toit du marche s'est effondre", "a_valider": false,
+     "sortie": {"intention": "PANNE", "equipement": "autre", "village_cite": null, "langue": "fr", "confiance": 0.7, "resume_fr": "Le toit du marché s'est effondré."}},
+    {"message": "Un bebe est ne cette nuit chez nous", "a_valider": false,
+     "sortie": {"intention": "NAISSANCE", "equipement": null, "village_cite": null, "langue": "fr", "confiance": 0.95, "resume_fr": "Une naissance a eu lieu cette nuit."}},
+    {"message": "Mon oncle est decede hier soir", "a_valider": false,
+     "sortie": {"intention": "DECES", "equipement": null, "village_cite": null, "langue": "fr", "confiance": 0.95, "resume_fr": "Un décès a eu lieu hier soir."}},
+    {"message": "Il y a un probleme", "a_valider": false,
+     "sortie": {"intention": "AUTRE", "equipement": null, "village_cite": null, "langue": "fr", "confiance": 0.2, "resume_fr": "Message trop vague pour savoir de quoi il s'agit."}},
+    {"message": "naissance ce matin et le forage ne marche plus", "a_valider": false,
+     "sortie": {"intention": "AUTRE", "equipement": null, "village_cite": null, "langue": "fr", "confiance": 0.3, "resume_fr": "Deux sujets différents dans le même message."}},
+    {"message": "Bonjour, comment allez-vous ?", "a_valider": false,
+     "sortie": {"intention": "AUTRE", "equipement": null, "village_cite": null, "langue": "fr", "confiance": 0.9, "resume_fr": "Simple salutation, hors sujet."}}
+  ]
+}

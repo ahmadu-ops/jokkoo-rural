@@ -1,0 +1,49 @@
+JOKKOO RURAL - DONNÉES POUR LES DÉVELOPPEURS
+Hackathon JDL 2026, commune de Ndiédieng, thème 02. Version du 13 décembre 2026.
+Préparé par Djiby Ndoye (cartographie).
+
+Encodage : UTF-8 partout. Coordonnées : WGS 84 (EPSG:4326), comme Leaflet.
+CSV : séparateur point-virgule. Le code village (NDG-01 à NDG-58) relie toutes les tables.
+TOUS LES NUMÉROS DE TÉLÉPHONE SONT FICTIFS (préfixe 22100, qui n'existe pas).
+
+1_donnees/
+  villages.geojson / .csv     58 villages : code, numero_ussd (1 à 58), nom, latitude, longitude,
+                              distance au chef-lieu (km, à vol d'oiseau), code ANSD.
+  limite_commune.geojson      Polygone de la commune.
+  relais.csv                  116 relais, 2 par village (chef de village, relais santé).
+  responsables.csv            7 personnes qui reçoivent les alertes (noms à compléter).
+  types_signalement.csv       Menu USSD principal : 1 Naissance, 2 Décès, 3 Panne.
+  types_panne.csv             Menu des pannes : 1 Forage, 2 Lampadaire, 3 École,
+                              4 Poste de santé, 5 Autre. Même ordre que le simulateur.
+  statuts.csv                 RECU, RAPPELE (2 jours), REMONTE (5 jours), REGLE.
+  canaux.csv                  SMS, USSD, APPEL.
+
+2_base/
+  jokkoo_rural_postgis.sql    Base complète PostgreSQL + PostGIS : tables, clés, données,
+                              48 signalements de démo et deux vues (carte_villages, bilan_delais).
+                              Testé sur PostgreSQL 16 + PostGIS 3.
+                              Lancer : createdb jokkoo
+                                       psql -d jokkoo -f jokkoo_rural_postgis.sql
+  jokkoo_rural.gpkg           La même chose en GeoPackage, pour QGIS.
+
+3_demo/
+  signalements_demo.csv       48 signalements fictifs sur novembre 2026, pour précharger la démo.
+                              À supprimer avant tout usage réel.
+  messages_vide.csv           Structure de la table des SMS (entrants et sortants).
+
+4_cartes/
+  carte_58_villages.png       Carte des villages avec leur numéro USSD, pour le pitch.
+  charte_carte.txt            Couleurs et symboles à reprendre dans Leaflet.
+
+Leaflet : la vue carte_villages donne directement la couleur de chaque village
+(gris, rouge, orange). Exemple de requête pour l'API :
+  SELECT code, nom_village, couleur, ST_AsGeoJSON(geom) FROM carte_villages;
+
+À vérifier avant la finale
+- Orthographe des noms de villages (source ANSD, sans accents : « Ndiedieng »).
+
+Corrections apportées
+- Keur Serigne Ndar (NDG-58) tombait à 420 m hors de la limite communale (erreur de position).
+  Le point a été ramené à l'intérieur : 13.98077, -16.19105. Distance au chef-lieu : 5,3 km.
+- Les équipements ne sont pas fournis : leurs coordonnées ne sont pas connues. Une panne est
+  rattachée au village et au type d'équipement (forage, lampadaire, école, poste de santé, autre).

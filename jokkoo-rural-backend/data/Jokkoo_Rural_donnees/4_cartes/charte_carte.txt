@@ -1,0 +1,31 @@
+CHARTE DE LA CARTE JOKKOO RURAL
+À appliquer dans le tableau de bord (Leaflet), comme dans le simulateur.
+
+Fond
+- Commune : remplissage sable #EFE7D8, contour bleu nuit #123A5A, épaisseur 1,5 px.
+- Fond de carte Leaflet : OpenStreetMap en clair, ou aucun fond (la commune seule suffit).
+
+Villages (couche villages, vue SQL carte_villages)
+- Rien à signaler : point gris #9AA3AB, rayon 5 px.
+- Panne en cours : point rouge #D9412B, rayon 8 px, qui pulse.
+- Naissance ou décès à traiter : point orange #E8920C, rayon 8 px.
+- Réglé : point vert #2A9D5C pendant 24 h, puis retour au gris.
+- Si un village a une panne ET une déclaration, la panne l'emporte (rouge).
+- Contour blanc de 1,5 px autour de chaque point.
+
+Mairie
+- Cercle bleu nuit #123A5A sans remplissage, rayon 14 px, sur Ndiédieng (NDG-36).
+- Étiquette « Mairie » au-dessus, en gras.
+
+Noms des villages
+- À droite du point, taille 10 px (8,5 px sur téléphone), halo de 3 px couleur sable.
+- En gras et un peu plus grand quand le village a une alerte en cours.
+- Bouton pour afficher ou masquer les noms.
+
+Bilan du mois
+- Un cercle rouge par village, rayon 5 + 3,2 × racine(nombre de pannes) en px.
+- Le nombre de pannes écrit en blanc dans le cercle s'il dépasse 1.
+
+Couleurs des alertes dans les listes
+- Bord gauche rouge (panne), orange (état civil), vert (réglé).
+- Badges : « Rappel envoyé » sur fond jaune pâle, « Remontée au secrétaire municipal » sur fond rouge.

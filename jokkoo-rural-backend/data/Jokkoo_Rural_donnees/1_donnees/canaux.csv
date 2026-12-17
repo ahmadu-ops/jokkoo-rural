@@ -1,0 +1,4 @@
+code;libelle;description
+SMS;SMS;Message libre en wolof ou en français, lu par l’IA ou par mots-clés
+USSD;USSD *123#;Menu à touches
+APPEL;Appel vocal;Menu parlé ou message vocal (simulé pour la démo)

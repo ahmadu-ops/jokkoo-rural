@@ -1,0 +1,37 @@
+<?php
+
+// WOLOF : placeholders. Un locuteur remplace chaque TODO_WO. Tant que la valeur est TODO_WO,
+// le texte français (lang/fr/menu.php) est utilisé à la place (voir App\Services\Textes).
+// Garder les marqueurs :village, :code, :equipement, :libelle, :canal, :statut, :date, :verif tels quels.
+return [
+    'oui' => 'TODO_WO',
+    'non' => 'TODO_WO',
+    'confirmer' => 'TODO_WO',
+    'annuler' => 'TODO_WO',
+    'choix_invalide' => 'TODO_WO',
+    'trop_erreurs' => 'TODO_WO',
+    'erreur_generale' => 'TODO_WO',
+    'identification' => 'TODO_WO',
+    'identification_confirmation' => 'TODO_WO',
+    'principal' => 'TODO_WO',
+    'suivi' => 'TODO_WO',
+    'message_vocal' => 'TODO_WO',
+    'panne_titre' => 'TODO_WO',
+    'confirmation_panne' => 'TODO_WO',
+    'confirmation_naissance' => 'TODO_WO',
+    'confirmation_deces' => 'TODO_WO',
+    'fin_panne' => 'TODO_WO',
+    'fin_etat_civil' => 'TODO_WO',
+    'sms_accuse_panne' => 'TODO_WO',
+    'sms_accuse_etat_civil' => 'TODO_WO',
+    'sms_responsable' => 'TODO_WO',
+    'relais_non_verifie' => 'TODO_WO',
+    'suivi_type' => 'TODO_WO',
+    'suivi_numero' => 'TODO_WO',
+    'suivi_statut' => 'TODO_WO',
+    'suivi_introuvable' => 'TODO_WO',
+    'voix_invite' => 'TODO_WO',
+    'voix_fin' => 'TODO_WO',
+    'sms_numero_inconnu' => 'TODO_WO',
+    'sms_precision' => 'TODO_WO',
+];

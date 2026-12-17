@@ -1,0 +1,16 @@
+message;intention_attendue;equipement_attendu
+Le forage ne marche plus;PANNE;forage
+Plus d'eau au forage du village;PANNE;forage
+Lampadaire en panne a l'entree du village;PANNE;lampadaire
+L'eclairage public est eteint depuis hier;PANNE;lampadaire
+L'ecole est sans eau;PANNE;ecole
+Le toit de l'ecole est casse;PANNE;ecole
+Le poste de sante n'a plus de courant;PANNE;poste_sante
+Naissance ce matin au village;NAISSANCE;
+Une femme a accouche cette nuit;NAISSANCE;
+Mon grand-pere est decede;DECES;
+Un deces dans la famille ce soir;DECES;
+Merci pour votre aide;AUTRE;
+Quand est-ce que la mairie ouvre ?;AUTRE;
+Il y a un probleme au village;AUTRE;
+Naissance et deces dans la meme famille;AUTRE;

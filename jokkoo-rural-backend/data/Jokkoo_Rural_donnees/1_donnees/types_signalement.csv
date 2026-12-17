@@ -1,0 +1,4 @@
+code;libelle;touche_ussd;famille
+NAI;Naissance;1;etat_civil
+DEC;Décès;2;etat_civil
+PAN;Panne;3;panne

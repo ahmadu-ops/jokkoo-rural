@@ -1,0 +1,6 @@
+code;type_equipement;libelle;touche_ussd;id_responsable
+FORAGE;forage;Forage;1;RESP-01
+LAMPADAIRE;lampadaire;Lampadaire;2;RESP-02
+ECOLE;ecole;École;3;RESP-03
+POSTE_SANTE;poste_sante;Poste de santé;4;RESP-04
+AUTRE;autre;Autre panne;5;RESP-05

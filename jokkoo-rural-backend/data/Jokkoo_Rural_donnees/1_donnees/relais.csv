@@ -1,0 +1,117 @@
+id_relais;telephone;nom_relais;role;priorite;code_village;actif;numero_fictif
+R-001;22100000101;Chef de village de Arwal;chef_de_village;1;NDG-01;oui;oui
+R-002;22100000102;Relais santé de Arwal;relais_sante;2;NDG-01;oui;oui
+R-003;22100000201;Chef de village de Diagakham;chef_de_village;1;NDG-02;oui;oui
+R-004;22100000202;Relais santé de Diagakham;relais_sante;2;NDG-02;oui;oui
+R-005;22100000301;Chef de village de Djilekhar Ouolof;chef_de_village;1;NDG-03;oui;oui
+R-006;22100000302;Relais santé de Djilekhar Ouolof;relais_sante;2;NDG-03;oui;oui
+R-007;22100000401;Chef de village de Djilekhar Peulh;chef_de_village;1;NDG-04;oui;oui
+R-008;22100000402;Relais santé de Djilekhar Peulh;relais_sante;2;NDG-04;oui;oui
+R-009;22100000501;Chef de village de Haffe;chef_de_village;1;NDG-05;oui;oui
+R-010;22100000502;Relais santé de Haffe;relais_sante;2;NDG-05;oui;oui
+R-011;22100000601;Chef de village de Kebe Mboudaye;chef_de_village;1;NDG-06;oui;oui
+R-012;22100000602;Relais santé de Kebe Mboudaye;relais_sante;2;NDG-06;oui;oui
+R-013;22100000701;Chef de village de Keur Aliou Bayta;chef_de_village;1;NDG-07;oui;oui
+R-014;22100000702;Relais santé de Keur Aliou Bayta;relais_sante;2;NDG-07;oui;oui
+R-015;22100000801;Chef de village de Keur Baidy Ba;chef_de_village;1;NDG-08;oui;oui
+R-016;22100000802;Relais santé de Keur Baidy Ba;relais_sante;2;NDG-08;oui;oui
+R-017;22100000901;Chef de village de Keur Bano Gory;chef_de_village;1;NDG-09;oui;oui
+R-018;22100000902;Relais santé de Keur Bano Gory;relais_sante;2;NDG-09;oui;oui
+R-019;22100001001;Chef de village de Keur Bano Ouolof;chef_de_village;1;NDG-10;oui;oui
+R-020;22100001002;Relais santé de Keur Bano Ouolof;relais_sante;2;NDG-10;oui;oui
+R-021;22100001101;Chef de village de Keur Bocar Diallo;chef_de_village;1;NDG-11;oui;oui
+R-022;22100001102;Relais santé de Keur Bocar Diallo;relais_sante;2;NDG-11;oui;oui
+R-023;22100001201;Chef de village de Keur Bocar Sow;chef_de_village;1;NDG-12;oui;oui
+R-024;22100001202;Relais santé de Keur Bocar Sow;relais_sante;2;NDG-12;oui;oui
+R-025;22100001301;Chef de village de Keur Boydo Diawo;chef_de_village;1;NDG-13;oui;oui
+R-026;22100001302;Relais santé de Keur Boydo Diawo;relais_sante;2;NDG-13;oui;oui
+R-027;22100001401;Chef de village de Keur Gaye;chef_de_village;1;NDG-14;oui;oui
+R-028;22100001402;Relais santé de Keur Gaye;relais_sante;2;NDG-14;oui;oui
+R-029;22100001501;Chef de village de Keur Guirane Ouolof;chef_de_village;1;NDG-15;oui;oui
+R-030;22100001502;Relais santé de Keur Guirane Ouolof;relais_sante;2;NDG-15;oui;oui
+R-031;22100001601;Chef de village de Keur Guirane Peulh;chef_de_village;1;NDG-16;oui;oui
+R-032;22100001602;Relais santé de Keur Guirane Peulh;relais_sante;2;NDG-16;oui;oui
+R-033;22100001701;Chef de village de Keur Guirane Serere;chef_de_village;1;NDG-17;oui;oui
+R-034;22100001702;Relais santé de Keur Guirane Serere;relais_sante;2;NDG-17;oui;oui
+R-035;22100001801;Chef de village de Keur Kabe;chef_de_village;1;NDG-18;oui;oui
+R-036;22100001802;Relais santé de Keur Kabe;relais_sante;2;NDG-18;oui;oui
+R-037;22100001901;Chef de village de Keur Madiabou;chef_de_village;1;NDG-19;oui;oui
+R-038;22100001902;Relais santé de Keur Madiabou;relais_sante;2;NDG-19;oui;oui
+R-039;22100002001;Chef de village de Keur Madicke;chef_de_village;1;NDG-20;oui;oui
+R-040;22100002002;Relais santé de Keur Madicke;relais_sante;2;NDG-20;oui;oui
+R-041;22100002101;Chef de village de Keur Mamadou Bouya;chef_de_village;1;NDG-21;oui;oui
+R-042;22100002102;Relais santé de Keur Mamadou Bouya;relais_sante;2;NDG-21;oui;oui
+R-043;22100002201;Chef de village de Keur Ndene Khar;chef_de_village;1;NDG-22;oui;oui
+R-044;22100002202;Relais santé de Keur Ndene Khar;relais_sante;2;NDG-22;oui;oui
+R-045;22100002301;Chef de village de Keur Niene Serere;chef_de_village;1;NDG-23;oui;oui
+R-046;22100002302;Relais santé de Keur Niene Serere;relais_sante;2;NDG-23;oui;oui
+R-047;22100002401;Chef de village de Keur Omar Khodia;chef_de_village;1;NDG-24;oui;oui
+R-048;22100002402;Relais santé de Keur Omar Khodia;relais_sante;2;NDG-24;oui;oui
+R-049;22100002501;Chef de village de Keur Sacou Baidy;chef_de_village;1;NDG-25;oui;oui
+R-050;22100002502;Relais santé de Keur Sacou Baidy;relais_sante;2;NDG-25;oui;oui
+R-051;22100002601;Chef de village de Lohene;chef_de_village;1;NDG-26;oui;oui
+R-052;22100002602;Relais santé de Lohene;relais_sante;2;NDG-26;oui;oui
+R-053;22100002701;Chef de village de Mbiteyene Abdou;chef_de_village;1;NDG-27;oui;oui
+R-054;22100002702;Relais santé de Mbiteyene Abdou;relais_sante;2;NDG-27;oui;oui
+R-055;22100002801;Chef de village de Mbiteyene Momath;chef_de_village;1;NDG-28;oui;oui
+R-056;22100002802;Relais santé de Mbiteyene Momath;relais_sante;2;NDG-28;oui;oui
+R-057;22100002901;Chef de village de Mboudaye Serere;chef_de_village;1;NDG-29;oui;oui
+R-058;22100002902;Relais santé de Mboudaye Serere;relais_sante;2;NDG-29;oui;oui
+R-059;22100003001;Chef de village de Medina Malle;chef_de_village;1;NDG-30;oui;oui
+R-060;22100003002;Relais santé de Medina Malle;relais_sante;2;NDG-30;oui;oui
+R-061;22100003101;Chef de village de Ndawene;chef_de_village;1;NDG-31;oui;oui
+R-062;22100003102;Relais santé de Ndawene;relais_sante;2;NDG-31;oui;oui
+R-063;22100003201;Chef de village de Ndiakhate;chef_de_village;1;NDG-32;oui;oui
+R-064;22100003202;Relais santé de Ndiakhate;relais_sante;2;NDG-32;oui;oui
+R-065;22100003301;Chef de village de Ndiasse Alpha Peulh;chef_de_village;1;NDG-33;oui;oui
+R-066;22100003302;Relais santé de Ndiasse Alpha Peulh;relais_sante;2;NDG-33;oui;oui
+R-067;22100003401;Chef de village de Ndiasse Babou;chef_de_village;1;NDG-34;oui;oui
+R-068;22100003402;Relais santé de Ndiasse Babou;relais_sante;2;NDG-34;oui;oui
+R-069;22100003501;Chef de village de Ndiasse Sadio;chef_de_village;1;NDG-35;oui;oui
+R-070;22100003502;Relais santé de Ndiasse Sadio;relais_sante;2;NDG-35;oui;oui
+R-071;22100003601;Chef de village de Ndiedieng;chef_de_village;1;NDG-36;oui;oui
+R-072;22100003602;Relais santé de Ndiedieng;relais_sante;2;NDG-36;oui;oui
+R-073;22100003701;Chef de village de Ndiobene Tallene;chef_de_village;1;NDG-37;oui;oui
+R-074;22100003702;Relais santé de Ndiobene Tallene;relais_sante;2;NDG-37;oui;oui
+R-075;22100003801;Chef de village de Ndjigane Serere;chef_de_village;1;NDG-38;oui;oui
+R-076;22100003802;Relais santé de Ndjigane Serere;relais_sante;2;NDG-38;oui;oui
+R-077;22100003901;Chef de village de Ngondiaye Peulh;chef_de_village;1;NDG-39;oui;oui
+R-078;22100003902;Relais santé de Ngondiaye Peulh;relais_sante;2;NDG-39;oui;oui
+R-079;22100004001;Chef de village de Ngondiaye Serere;chef_de_village;1;NDG-40;oui;oui
+R-080;22100004002;Relais santé de Ngondiaye Serere;relais_sante;2;NDG-40;oui;oui
+R-081;22100004101;Chef de village de Payemar Abdoulaye;chef_de_village;1;NDG-41;oui;oui
+R-082;22100004102;Relais santé de Payemar Abdoulaye;relais_sante;2;NDG-41;oui;oui
+R-083;22100004201;Chef de village de Payemar Amady Baidy;chef_de_village;1;NDG-42;oui;oui
+R-084;22100004202;Relais santé de Payemar Amady Baidy;relais_sante;2;NDG-42;oui;oui
+R-085;22100004301;Chef de village de Payemar Biram;chef_de_village;1;NDG-43;oui;oui
+R-086;22100004302;Relais santé de Payemar Biram;relais_sante;2;NDG-43;oui;oui
+R-087;22100004401;Chef de village de Payemar Ouolof;chef_de_village;1;NDG-44;oui;oui
+R-088;22100004402;Relais santé de Payemar Ouolof;relais_sante;2;NDG-44;oui;oui
+R-089;22100004501;Chef de village de Santhie Ndiayene;chef_de_village;1;NDG-45;oui;oui
+R-090;22100004502;Relais santé de Santhie Ndiayene;relais_sante;2;NDG-45;oui;oui
+R-091;22100004601;Chef de village de Santhie Sambou;chef_de_village;1;NDG-46;oui;oui
+R-092;22100004602;Relais santé de Santhie Sambou;relais_sante;2;NDG-46;oui;oui
+R-093;22100004701;Chef de village de Sekhela Diarga;chef_de_village;1;NDG-47;oui;oui
+R-094;22100004702;Relais santé de Sekhela Diarga;relais_sante;2;NDG-47;oui;oui
+R-095;22100004801;Chef de village de Sekhele Kolane;chef_de_village;1;NDG-48;oui;oui
+R-096;22100004802;Relais santé de Sekhele Kolane;relais_sante;2;NDG-48;oui;oui
+R-097;22100004901;Chef de village de Tayba Nianghene;chef_de_village;1;NDG-49;oui;oui
+R-098;22100004902;Relais santé de Tayba Nianghene;relais_sante;2;NDG-49;oui;oui
+R-099;22100005001;Chef de village de Tallene;chef_de_village;1;NDG-50;oui;oui
+R-100;22100005002;Relais santé de Tallene;relais_sante;2;NDG-50;oui;oui
+R-101;22100005101;Chef de village de Thiakho Ndjigane;chef_de_village;1;NDG-51;oui;oui
+R-102;22100005102;Relais santé de Thiakho Ndjigane;relais_sante;2;NDG-51;oui;oui
+R-103;22100005201;Chef de village de Thieckene;chef_de_village;1;NDG-52;oui;oui
+R-104;22100005202;Relais santé de Thieckene;relais_sante;2;NDG-52;oui;oui
+R-105;22100005301;Chef de village de Thisse Keur Guirane;chef_de_village;1;NDG-53;oui;oui
+R-106;22100005302;Relais santé de Thisse Keur Guirane;relais_sante;2;NDG-53;oui;oui
+R-107;22100005401;Chef de village de Thisse Mass;chef_de_village;1;NDG-54;oui;oui
+R-108;22100005402;Relais santé de Thisse Mass;relais_sante;2;NDG-54;oui;oui
+R-109;22100005501;Chef de village de Thisse Tallene;chef_de_village;1;NDG-55;oui;oui
+R-110;22100005502;Relais santé de Thisse Tallene;relais_sante;2;NDG-55;oui;oui
+R-111;22100005601;Chef de village de Mbiteyene Keur Birane;chef_de_village;1;NDG-56;oui;oui
+R-112;22100005602;Relais santé de Mbiteyene Keur Birane;relais_sante;2;NDG-56;oui;oui
+R-113;22100005701;Chef de village de Darou Niaghene;chef_de_village;1;NDG-57;oui;oui
+R-114;22100005702;Relais santé de Darou Niaghene;relais_sante;2;NDG-57;oui;oui
+R-115;22100005801;Chef de village de Keur Serigne Ndar;chef_de_village;1;NDG-58;oui;oui
+R-116;22100005802;Relais santé de Keur Serigne Ndar;relais_sante;2;NDG-58;oui;oui

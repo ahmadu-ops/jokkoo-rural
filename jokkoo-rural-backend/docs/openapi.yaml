@@ -1,0 +1,1107 @@
+openapi: 3.0.3
+info:
+  title: Jokkoo Rural - API
+  version: "1.0.0"
+  description: |
+    API du tableau de bord Jokkoo Rural (commune de Ndiédieng, 58 villages, 116 relais).
+
+    **Contrat v1 figé** : après publication, on peut AJOUTER des champs ou des routes,
+    jamais renommer ni supprimer. Tout changement incompatible est annoncé avant.
+
+    Conventions
+    - Tout est en JSON, noms de champs en français et snake_case.
+    - Dates : ISO 8601 avec fuseau (`2026-11-01T13:28:00+00:00`). Africa/Dakar = UTC+0.
+    - Auth : `Authorization: Bearer <token>` (Laravel Sanctum). Token obtenu par `POST /auth/login`.
+    - Les clés (codes) sont des TEXTES : `NDG-06`, `R-012`, `P-0001`, `RESP-05`. Ne jamais les traiter comme des nombres.
+    - Listes paginées : `?page=1&par_page=25` ; réponse `{data:[...], meta:{page, par_page, total, derniere_page}}`.
+    - Erreurs : toujours `{message, code, erreurs?}` (voir schéma `Erreur`).
+    - Données de démo uniquement fictives (téléphones en 22100...). Les dates des exemples sont celles du fichier de démo brut ;
+      après `demo:reset` elles sont décalées pour finir "il y a 1 heure".
+
+    Statut d'implémentation : le contrat est complet dès maintenant ; le backend le sert au fil des phases.
+    Les points marqués **(à venir)** peuvent encore évoluer en AJOUT de champs.
+servers:
+  - url: http://localhost:8000/api
+    description: Démo locale
+tags:
+  - name: Auth
+  - name: Carte
+  - name: Signalements
+  - name: À vérifier
+  - name: Statistiques
+  - name: Référentiels
+  - name: Administration
+  - name: Canaux (simulateur)
+    description: Webhooks appelés par le simulateur de téléphone (pas par le tableau de bord). Protégés par `X-Webhook-Secret`.
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      tags: [Auth]
+      summary: L'API répond et la base est chargée
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: {status: ok, villages: 58, mode: demo}
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Connexion
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string}
+            example: {email: secretaire@jokkoo.test, password: jokkoo-demo-2026}
+      responses:
+        "200":
+          description: Connecté
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/LoginReponse"}
+              example:
+                token: "1|AbCdEf...jeton-sanctum"
+                token_type: Bearer
+                utilisateur: {id: 2, nom: Secrétaire Démo, email: secretaire@jokkoo.test, role: secretaire, id_responsable: RESP-07}
+        "422": {$ref: "#/components/responses/Validation"}
+        "429": {$ref: "#/components/responses/TropDeRequetes"}
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Déconnexion (révoque le token courant)
+      responses:
+        "204": {description: Déconnecté}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+
+  /me:
+    get:
+      tags: [Auth]
+      summary: Utilisateur courant et ses droits
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Moi"}
+              example:
+                id: 3
+                nom: Agent état civil Démo
+                email: etatcivil@jokkoo.test
+                role: agent_etat_civil
+                id_responsable: RESP-06
+                droits:
+                  voir_detail_etat_civil: true
+                  changer_statut: true
+                  affecter: false
+                  gerer_referentiels: false
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+
+  /map/villages:
+    get:
+      tags: [Carte]
+      summary: Les 58 villages en GeoJSON avec leur couleur
+      description: |
+        Source : vue SQL `carte_villages`. Couleurs : `rouge` (panne en cours, prioritaire), `orange` (naissance/décès à traiter),
+        `vert` **(à venir)** (réglé depuis moins de 24 h), `gris` (rien à signaler). Voir `docs/GUIDE_FRONTEND.md` pour la charte.
+        Coordonnées GeoJSON = [longitude, latitude].
+      responses:
+        "200":
+          description: FeatureCollection
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/VillagesGeoJSON"}
+              example:
+                type: FeatureCollection
+                features:
+                  - type: Feature
+                    geometry: {type: Point, coordinates: [-16.20209, 13.96259]}
+                    properties:
+                      code: NDG-06
+                      numero_ussd: 6
+                      nom: Kebe Mboudaye
+                      couleur: rouge
+                      pannes_en_cours: 1
+                      etat_civil_a_traiter: 0
+                      dossiers_ouverts: 1
+                  - type: Feature
+                    geometry: {type: Point, coordinates: [-16.10817, 13.89864]}
+                    properties:
+                      code: NDG-01
+                      numero_ussd: 1
+                      nom: Arwal
+                      couleur: gris
+                      pannes_en_cours: 0
+                      etat_civil_a_traiter: 0
+                      dossiers_ouverts: 0
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+
+  /map/commune:
+    get:
+      tags: [Carte]
+      summary: Limite de la commune (GeoJSON)
+      responses:
+        "200":
+          description: Feature (MultiPolygon)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/GeoJSONFeature"}
+              example:
+                type: Feature
+                properties: {nom: Ndiedieng}
+                geometry: {type: MultiPolygon, coordinates: [[[[-16.2, 13.9], [-16.1, 13.9], [-16.1, 14.0], [-16.2, 13.9]]]]}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+
+  /signalements:
+    get:
+      tags: [Signalements]
+      summary: Liste filtrée et paginée des signalements
+      description: |
+        Un `responsable` ne reçoit que ses dossiers. Pour les naissances et décès, les rôles autres que `agent_etat_civil`
+        reçoivent `detail_masque: true` (village, date, statut seulement).
+      parameters:
+        - {name: village, in: query, schema: {type: string, example: NDG-06}, description: Code village}
+        - {name: type, in: query, schema: {type: string, enum: [NAI, DEC, PAN]}}
+        - {name: statut, in: query, schema: {type: string, enum: [RECU, RAPPELE, REMONTE, REGLE]}}
+        - {name: canal, in: query, schema: {type: string, enum: [SMS, USSD, APPEL]}}
+        - {name: responsable, in: query, schema: {type: string, example: RESP-01}}
+        - {name: du, in: query, schema: {type: string, format: date}, description: "Date de réception >= (YYYY-MM-DD)"}
+        - {name: au, in: query, schema: {type: string, format: date}, description: "Date de réception <= (YYYY-MM-DD)"}
+        - {name: q, in: query, schema: {type: string}, description: Recherche (code, village, équipement)}
+        - {name: tri, in: query, schema: {type: string, enum: [date_reception, statut, code_village, type], default: date_reception}}
+        - {name: ordre, in: query, schema: {type: string, enum: [asc, desc], default: desc}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: par_page, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 25}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SignalementsPage"}
+              example:
+                data:
+                  - code: P-0001
+                    type: PAN
+                    type_libelle: Panne
+                    equipement: autre
+                    code_village: NDG-06
+                    village: Kebe Mboudaye
+                    canal: USSD
+                    statut: REGLE
+                    nb_signalements: 1
+                    date_reception: "2026-11-01T13:28:00+00:00"
+                    date_rappel: "2026-11-03T13:28:00+00:00"
+                    date_remontee: "2026-11-06T13:28:00+00:00"
+                    date_reglement: "2026-11-06T13:28:00+00:00"
+                    id_responsable: RESP-05
+                    responsable_fonction: Agent référent
+                    lu_par: menu
+                    detail_masque: false
+                    message_vocal: false
+                  - code: N-0020
+                    type: NAI
+                    type_libelle: Naissance
+                    equipement: null
+                    code_village: NDG-52
+                    village: Thieckene
+                    canal: SMS
+                    statut: RECU
+                    nb_signalements: 1
+                    date_reception: "2026-11-30T17:56:00+00:00"
+                    date_rappel: null
+                    date_remontee: null
+                    date_reglement: null
+                    id_responsable: RESP-06
+                    responsable_fonction: Agent d’état civil
+                    lu_par: IA
+                    detail_masque: true
+                    message_vocal: false
+                meta: {page: 1, par_page: 25, total: 48, derniere_page: 2}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+        "422": {$ref: "#/components/responses/Validation"}
+
+  /signalements/{code}:
+    get:
+      tags: [Signalements]
+      summary: Détail d'un signalement (historique, messages, liens)
+      description: |
+        L'accès au détail d'une naissance/décès par `agent_etat_civil` est journalisé.
+        Pour les autres rôles, `texte`, `relais` et `messages` sont `null`/vides et `detail_masque` vaut `true`.
+      parameters:
+        - {$ref: "#/components/parameters/CodeSignalement"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SignalementDetail"}
+              example:
+                code: P-0001
+                type: PAN
+                type_libelle: Panne
+                equipement: autre
+                code_village: NDG-06
+                village: Kebe Mboudaye
+                canal: USSD
+                statut: RECU
+                nb_signalements: 2
+                date_reception: "2026-11-01T13:28:00+00:00"
+                date_rappel: null
+                date_remontee: null
+                date_reglement: null
+                id_responsable: RESP-05
+                responsable_fonction: Agent référent
+                lu_par: menu
+                detail_masque: false
+                message_vocal: false
+                texte: "(exemple fictif)"
+                relais_verifie: true
+                relais: {id_relais: R-012, nom_relais: Relais santé de Kebe Mboudaye, role: relais_sante, telephone: "22100000602"}
+                historique:
+                  - {acteur: relais, action: creation, ancien_statut: null, nouveau_statut: RECU, commentaire: null, created_at: "2026-11-01T13:28:00+00:00"}
+                  - {acteur: systeme, action: rappel, ancien_statut: RECU, nouveau_statut: RAPPELE, commentaire: "Rappel automatique après 2 jours", created_at: "2026-11-03T13:28:00+00:00"}
+                messages:
+                  - {id: 12, date: "2026-11-01T13:28:00+00:00", sens: entrant, texte: "Forage bi yàqu na, ndox amul."}
+                  - {id: 13, date: "2026-11-01T13:28:02+00:00", sens: sortant, texte: "Reçu. Votre numéro de suivi : P-0001"}
+                liens:
+                  parent: null
+                  enfants:
+                    - {code: P-0050, methode: regle, confirme_par: null, created_at: "2026-11-01T20:10:00+00:00"}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+
+  /signalements/{code}/statut:
+    patch:
+      tags: [Signalements]
+      summary: Changer le statut (transitions valides uniquement)
+      description: |
+        Transitions acceptées par un agent en v1 : `RECU|RAPPELE|REMONTE → REGLE`.
+        `RAPPELE` et `REMONTE` sont posés automatiquement par le système (2 et 5 jours).
+        Toute autre demande → 422 `TRANSITION_INVALIDE`. Un dossier `REGLE` ne se rouvre pas (v1).
+        Passer à `REGLE` renseigne `date_reglement` et envoie un SMS de confirmation au relais.
+      parameters:
+        - {$ref: "#/components/parameters/CodeSignalement"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statut]
+              properties:
+                statut: {type: string, enum: [REGLE]}
+                commentaire: {type: string, maxLength: 500}
+            example: {statut: REGLE, commentaire: Pompe remplacée par l'équipe technique}
+      responses:
+        "200":
+          description: Signalement mis à jour
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SignalementDetail"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+        "422":
+          description: Transition invalide ou validation
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Erreur"}
+              example: {message: "Transition interdite : REGLE → RECU", code: TRANSITION_INVALIDE}
+
+  /signalements/{code}/affecter:
+    post:
+      tags: [Signalements]
+      summary: Réaffecter à un autre responsable (exceptionnel)
+      description: L'affectation normale est automatique (table `types_panne`). Réservé à `admin`, `secretaire`, `agent_technique`.
+      parameters:
+        - {$ref: "#/components/parameters/CodeSignalement"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_responsable]
+              properties:
+                id_responsable: {type: string, example: RESP-02}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SignalementDetail"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+        "422": {$ref: "#/components/responses/Validation"}
+
+  /signalements/{code}/lier:
+    post:
+      tags: [Signalements]
+      summary: Rattacher ce signalement à un autre (doublon)
+      description: Le signalement `{code}` devient l'enfant de `code_parent`. Le parent voit son `nb_signalements` augmenter.
+      parameters:
+        - {$ref: "#/components/parameters/CodeSignalement"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code_parent]
+              properties:
+                code_parent: {type: string, example: P-0001}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SignalementDetail"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+        "422": {$ref: "#/components/responses/Validation"}
+
+  /signalements/{code}/delier:
+    post:
+      tags: [Signalements]
+      summary: Annuler un rattachement (rendre son autonomie au signalement)
+      parameters:
+        - {$ref: "#/components/parameters/CodeSignalement"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SignalementDetail"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+
+  /a-verifier:
+    get:
+      tags: [À vérifier]
+      summary: Messages que le système n'a pas osé classer seul
+      description: |
+        Messages SMS à faible confiance, intention ambiguë, numéro inconnu ou village douteux.
+        Aucun signalement n'est créé tant qu'un agent n'a pas validé.
+      parameters:
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+        - {name: par_page, in: query, schema: {type: integer, default: 25}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AVerifierPage"}
+              example:
+                data:
+                  - id: 31
+                    date: "2026-12-17T09:12:00+00:00"
+                    telephone: "22100002201"
+                    code_village: NDG-22
+                    village: Keur Ndene Khar
+                    texte: "Lii dafa metti ci kër gi"
+                    raison: CONFIANCE_FAIBLE
+                    analyse:
+                      intention: AUTRE
+                      equipement: null
+                      confiance: 0.32
+                      resume_fr: "Message vague, impossible de déterminer l'objet."
+                      village_cite: null
+                meta: {page: 1, par_page: 25, total: 1, derniere_page: 1}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+        "403": {$ref: "#/components/responses/Interdit"}
+
+  /a-verifier/{id}/valider:
+    post:
+      tags: [À vérifier]
+      summary: "Un agent tranche : crée le signalement et enregistre la correction humaine"
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: {type: string, enum: [PAN, NAI, DEC]}
+                equipement: {type: string, enum: [forage, lampadaire, ecole, poste_sante, autre], description: Obligatoire si type = PAN}
+                code_village: {type: string, description: Obligatoire si le numéro de l'expéditeur est inconnu}
+                commentaire: {type: string}
+            example: {type: PAN, equipement: forage}
+      responses:
+        "201":
+          description: Signalement créé
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SignalementDetail"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+        "422": {$ref: "#/components/responses/Validation"}
+
+  /a-verifier/{id}/rejeter:
+    post:
+      tags: [À vérifier]
+      summary: Écarter un message hors sujet (ajout v1)
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                commentaire: {type: string}
+      responses:
+        "204": {description: Écarté}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+
+  /stats/mensuel:
+    get:
+      tags: [Statistiques]
+      summary: Bilan d'un mois
+      parameters:
+        - {name: mois, in: query, required: true, schema: {type: string, pattern: '^\d{4}-\d{2}$', example: "2026-11"}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/StatsMensuel"}
+              example:
+                mois: "2026-11"
+                total_signalements: 48
+                dossiers_regles: 38
+                pannes_par_village:
+                  - {code_village: NDG-06, village: Kebe Mboudaye, pannes: 2}
+                  - {code_village: NDG-01, village: Arwal, pannes: 1}
+                delais_moyens:
+                  - {type: PAN, equipement: forage, recus: 9, regles: 8, delai_moyen_jours: 3.2}
+                pre_declarations_transmises: {naissances: 20, deces: 3}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+        "422": {$ref: "#/components/responses/Validation"}
+
+  /villages:
+    get:
+      tags: [Référentiels]
+      summary: Les 58 villages
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Village"}}
+              example:
+                data:
+                  - {code: NDG-01, numero_ussd: 1, nom: Arwal, latitude: 13.89864, longitude: -16.10817, distance_chef_lieu_km: 7.5}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+
+  /relais:
+    get:
+      tags: [Référentiels]
+      summary: Les relais (filtre ?village=NDG-01)
+      parameters:
+        - {name: village, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Relais"}}
+              example:
+                data:
+                  - {id_relais: R-001, nom_relais: Chef de village de Arwal, role: chef_de_village, priorite: 1, code_village: NDG-01, telephone: "22100000101", actif: true}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+    post:
+      tags: [Administration]
+      summary: Créer un relais (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RelaisEntree"}
+      responses:
+        "201":
+          description: Créé
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Relais"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "422": {$ref: "#/components/responses/Validation"}
+
+  /relais/{id_relais}:
+    patch:
+      tags: [Administration]
+      summary: Modifier un relais (admin)
+      parameters:
+        - {name: id_relais, in: path, required: true, schema: {type: string, example: R-001}}
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RelaisEntree"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Relais"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+        "422": {$ref: "#/components/responses/Validation"}
+    delete:
+      tags: [Administration]
+      summary: Supprimer un relais (admin)
+      parameters:
+        - {name: id_relais, in: path, required: true, schema: {type: string}}
+      responses:
+        "204": {description: Supprimé}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+        "422":
+          description: Relais encore référencé par des signalements
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Erreur"}
+
+  /responsables:
+    get:
+      tags: [Référentiels]
+      summary: Les 7 responsables
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Responsable"}}
+              example:
+                data:
+                  - {id_responsable: RESP-01, recoit: forage, fonction: Président de l’ASUFOR, structure: ASUFOR, nom: à compléter, telephone: "221000099001"}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+    post:
+      tags: [Administration]
+      summary: Créer un responsable (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ResponsableEntree"}
+      responses:
+        "201":
+          description: Créé
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Responsable"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "422": {$ref: "#/components/responses/Validation"}
+
+  /responsables/{id_responsable}:
+    patch:
+      tags: [Administration]
+      summary: Modifier un responsable (admin)
+      parameters:
+        - {name: id_responsable, in: path, required: true, schema: {type: string, example: RESP-01}}
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ResponsableEntree"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Responsable"}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+        "422": {$ref: "#/components/responses/Validation"}
+    delete:
+      tags: [Administration]
+      summary: Supprimer un responsable (admin)
+      parameters:
+        - {name: id_responsable, in: path, required: true, schema: {type: string}}
+      responses:
+        "204": {description: Supprimé}
+        "403": {$ref: "#/components/responses/Interdit"}
+        "404": {$ref: "#/components/responses/Introuvable"}
+        "422":
+          description: Responsable encore référencé
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Erreur"}
+
+  /types:
+    get:
+      tags: [Référentiels]
+      summary: Listes pour les filtres et formulaires
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Types"}
+              example:
+                types_signalement:
+                  - {code: NAI, libelle: Naissance, touche_ussd: 1}
+                  - {code: DEC, libelle: Décès, touche_ussd: 2}
+                  - {code: PAN, libelle: Panne, touche_ussd: 3}
+                types_panne:
+                  - {type_equipement: forage, libelle: Forage, touche_ussd: 1, id_responsable: RESP-01}
+                  - {type_equipement: lampadaire, libelle: Lampadaire, touche_ussd: 2, id_responsable: RESP-02}
+                statuts:
+                  - {code: RECU, libelle: Reçu}
+                  - {code: RAPPELE, libelle: Rappelé}
+                  - {code: REMONTE, libelle: Remonté}
+                  - {code: REGLE, libelle: Réglé}
+                canaux:
+                  - {code: SMS, libelle: SMS}
+                  - {code: USSD, libelle: USSD}
+                  - {code: APPEL, libelle: Appel vocal}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+
+  # ------------------------- Canaux (simulateur) -------------------------
+  /webhooks/sms:
+    post:
+      tags: [Canaux (simulateur)]
+      summary: SMS entrant
+      security: [{webhookSecret: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from, text]
+              properties:
+                from: {type: string, example: "22100000602"}
+                text: {type: string, example: "Forage bi yàqu na, ndox amul."}
+      responses:
+        "200":
+          description: Réponse (aussi envoyée en SMS sortant)
+          content:
+            application/json:
+              example: {reply: "Reçu. Votre numéro de suivi : P-0049"}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+        "429": {$ref: "#/components/responses/TropDeRequetes"}
+
+  /webhooks/ussd:
+    post:
+      tags: [Canaux (simulateur)]
+      summary: Session USSD (format Africa's Talking)
+      description: "`text` accumule les choix séparés par `*` (ex. `3*1`). Réponse en texte brut commençant par `CON ` ou `END `."
+      security: [{webhookSecret: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sessionId, phoneNumber, text]
+              properties:
+                sessionId: {type: string}
+                phoneNumber: {type: string}
+                text: {type: string, example: "3*1"}
+      responses:
+        "200":
+          description: Texte brut
+          content:
+            text/plain:
+              example: "END Reçu. Suivi : P-0049. Un SMS vous a été envoyé."
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+
+  /webhooks/voice:
+    post:
+      tags: [Canaux (simulateur)]
+      summary: Appel à touches (IVR)
+      description: |
+        Actions possibles : `{play: cle, texte}` (texte = repli lisible si l'audio wolof n'existe pas encore), `{say}`, `{collect:{max_digits,timeout}}`, `{record:{max_seconds}}` (message vocal), `{hangup:true}`.
+        Clés audio : voir `docs/audio_cles.md`.
+      security: [{webhookSecret: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [callId, phoneNumber]
+              properties:
+                callId: {type: string}
+                phoneNumber: {type: string}
+                digits: {type: string, description: Touches saisies depuis la dernière action}
+                recording: {type: string, description: "Référence du message vocal enregistré (après une action `record`)"}
+      responses:
+        "200":
+          description: Actions à exécuter
+          content:
+            application/json:
+              example:
+                actions:
+                  - {play: menu_principal, texte: "Jokkoo Rural. Que voulez-vous signaler ? 1 Naissance. 2 Décès. 3 Panne. 4 Suivi d'un dossier. 5 Laisser un message vocal"}
+                  - {collect: {max_digits: 1, timeout: 8}}
+        "401": {$ref: "#/components/responses/NonAuthentifie"}
+
+  /simulator/outbox:
+    get:
+      tags: [Canaux (simulateur)]
+      summary: SMS sortants reçus par un numéro
+      security: [{webhookSecret: []}]
+      parameters:
+        - {name: phone, in: query, required: true, schema: {type: string}}
+        - {name: since_id, in: query, schema: {type: integer, default: 0}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                data:
+                  - {id: 13, date: "2026-11-01T13:28:02+00:00", texte: "Reçu. Votre numéro de suivi : P-0001"}
+
+  /simulator/relais:
+    get:
+      tags: [Canaux (simulateur)]
+      summary: Choisir "quel téléphone je suis"
+      security: [{webhookSecret: []}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                data:
+                  - {id_relais: R-001, nom_relais: Chef de village de Arwal, telephone: "22100000101", code_village: NDG-01}
+
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: Sanctum}
+    webhookSecret: {type: apiKey, in: header, name: X-Webhook-Secret}
+
+  parameters:
+    CodeSignalement:
+      name: code
+      in: path
+      required: true
+      description: P-0001, N-0001 ou D-0001
+      schema: {type: string, pattern: '^[PND]-\d{4}$', example: P-0001}
+
+  responses:
+    NonAuthentifie:
+      description: Token absent ou invalide
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erreur"}
+          example: {message: Non authentifié, code: NON_AUTHENTIFIE}
+    Interdit:
+      description: Rôle insuffisant
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erreur"}
+          example: {message: Action non autorisée pour votre rôle, code: INTERDIT}
+    Introuvable:
+      description: Ressource inexistante (ou hors de votre périmètre)
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erreur"}
+          example: {message: Signalement introuvable, code: INTROUVABLE}
+    Validation:
+      description: Données invalides
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erreur"}
+          example:
+            message: Les données fournies sont invalides
+            code: VALIDATION
+            erreurs: {equipement: ["Le champ equipement est obligatoire pour une panne."]}
+    TropDeRequetes:
+      description: Limitation de débit atteinte
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erreur"}
+          example: {message: Trop de requêtes, réessayez dans une minute, code: TROP_DE_REQUETES}
+
+  schemas:
+    Erreur:
+      type: object
+      required: [message, code]
+      properties:
+        message: {type: string}
+        code:
+          type: string
+          enum: [NON_AUTHENTIFIE, INTERDIT, INTROUVABLE, VALIDATION, TRANSITION_INVALIDE, TROP_DE_REQUETES, ERREUR_SERVEUR]
+        erreurs:
+          type: object
+          additionalProperties: {type: array, items: {type: string}}
+          description: Erreurs par champ (code VALIDATION)
+
+    Utilisateur:
+      type: object
+      properties:
+        id: {type: integer}
+        nom: {type: string}
+        email: {type: string, format: email}
+        role: {type: string, enum: [admin, secretaire, agent_etat_civil, responsable, agent_technique]}
+        id_responsable: {type: string, nullable: true}
+    LoginReponse:
+      type: object
+      properties:
+        token: {type: string}
+        token_type: {type: string, example: Bearer}
+        utilisateur: {$ref: "#/components/schemas/Utilisateur"}
+    Moi:
+      allOf:
+        - $ref: "#/components/schemas/Utilisateur"
+        - type: object
+          properties:
+            droits:
+              type: object
+              description: Pour afficher ou masquer boutons et menus. Le backend refuse de toute façon les actions interdites.
+              properties:
+                voir_detail_etat_civil: {type: boolean}
+                changer_statut: {type: boolean}
+                affecter: {type: boolean}
+                gerer_referentiels: {type: boolean}
+
+    Village:
+      type: object
+      properties:
+        code: {type: string, example: NDG-06}
+        numero_ussd: {type: integer, minimum: 1, maximum: 58}
+        nom: {type: string}
+        latitude: {type: number}
+        longitude: {type: number}
+        distance_chef_lieu_km: {type: number}
+    Relais:
+      type: object
+      properties:
+        id_relais: {type: string, example: R-012}
+        nom_relais: {type: string}
+        role: {type: string, enum: [chef_de_village, relais_sante]}
+        priorite: {type: integer}
+        code_village: {type: string}
+        telephone: {type: string, nullable: true, description: Peut être masqué selon le rôle}
+        actif: {type: boolean}
+    RelaisEntree:
+      type: object
+      required: [nom_relais, role, code_village, telephone]
+      properties:
+        nom_relais: {type: string}
+        role: {type: string, enum: [chef_de_village, relais_sante]}
+        priorite: {type: integer}
+        code_village: {type: string}
+        telephone: {type: string}
+        actif: {type: boolean}
+    Responsable:
+      type: object
+      properties:
+        id_responsable: {type: string, example: RESP-01}
+        recoit: {type: string, example: forage}
+        fonction: {type: string}
+        structure: {type: string}
+        nom: {type: string}
+        telephone: {type: string}
+    ResponsableEntree:
+      type: object
+      required: [recoit, fonction, structure, nom, telephone]
+      properties:
+        recoit: {type: string}
+        fonction: {type: string}
+        structure: {type: string}
+        nom: {type: string}
+        telephone: {type: string}
+    Types:
+      type: object
+      properties:
+        types_signalement: {type: array, items: {type: object}}
+        types_panne: {type: array, items: {type: object}}
+        statuts: {type: array, items: {type: object}}
+        canaux: {type: array, items: {type: object}}
+
+    GeoJSONFeature:
+      type: object
+      properties:
+        type: {type: string, enum: [Feature]}
+        properties: {type: object}
+        geometry: {type: object}
+    VillagesGeoJSON:
+      type: object
+      properties:
+        type: {type: string, enum: [FeatureCollection]}
+        features:
+          type: array
+          items:
+            type: object
+            properties:
+              type: {type: string, enum: [Feature]}
+              geometry:
+                type: object
+                properties:
+                  type: {type: string, enum: [Point]}
+                  coordinates: {type: array, items: {type: number}, minItems: 2, maxItems: 2}
+              properties:
+                type: object
+                properties:
+                  code: {type: string}
+                  numero_ussd: {type: integer}
+                  nom: {type: string}
+                  couleur: {type: string, enum: [gris, rouge, orange, vert]}
+                  pannes_en_cours: {type: integer}
+                  etat_civil_a_traiter: {type: integer}
+                  dossiers_ouverts: {type: integer}
+
+    Meta:
+      type: object
+      properties:
+        page: {type: integer}
+        par_page: {type: integer}
+        total: {type: integer}
+        derniere_page: {type: integer}
+
+    SignalementResume:
+      type: object
+      properties:
+        code: {type: string, example: P-0001}
+        type: {type: string, enum: [NAI, DEC, PAN]}
+        type_libelle: {type: string}
+        equipement: {type: string, nullable: true, enum: [forage, lampadaire, ecole, poste_sante, autre, null]}
+        code_village: {type: string}
+        village: {type: string}
+        canal: {type: string, enum: [SMS, USSD, APPEL]}
+        statut: {type: string, enum: [RECU, RAPPELE, REMONTE, REGLE]}
+        nb_signalements: {type: integer, description: "1 + doublons rattachés"}
+        date_reception: {type: string, format: date-time}
+        date_rappel: {type: string, format: date-time, nullable: true}
+        date_remontee: {type: string, format: date-time, nullable: true}
+        date_reglement: {type: string, format: date-time, nullable: true}
+        id_responsable: {type: string, nullable: true}
+        responsable_fonction: {type: string, nullable: true}
+        lu_par: {type: string, enum: [menu, IA, MOTS_CLES, AGENT], description: Qui a analysé le message}
+        detail_masque: {type: boolean, description: "true = naissance/décès dont vous ne voyez que village, date et statut"}
+        message_vocal: {type: boolean, description: "true = un message vocal est à écouter (canal APPEL)"}
+    SignalementsPage:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/SignalementResume"}}
+        meta: {$ref: "#/components/schemas/Meta"}
+    SignalementDetail:
+      allOf:
+        - $ref: "#/components/schemas/SignalementResume"
+        - type: object
+          properties:
+            texte: {type: string, nullable: true}
+            relais_verifie: {type: boolean, description: "false = numéro inconnu, village déclaré par l'expéditeur"}
+            relais:
+              nullable: true
+              type: object
+              properties:
+                id_relais: {type: string}
+                nom_relais: {type: string}
+                role: {type: string}
+                telephone: {type: string, nullable: true}
+            historique:
+              type: array
+              items:
+                type: object
+                properties:
+                  acteur: {type: string, description: "email de l'agent, 'systeme' ou 'relais'"}
+                  action: {type: string}
+                  ancien_statut: {type: string, nullable: true}
+                  nouveau_statut: {type: string, nullable: true}
+                  commentaire: {type: string, nullable: true}
+                  created_at: {type: string, format: date-time}
+            messages:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: {type: integer}
+                  date: {type: string, format: date-time}
+                  sens: {type: string, enum: [entrant, sortant]}
+                  texte: {type: string}
+            liens:
+              type: object
+              properties:
+                parent: {type: object, nullable: true}
+                enfants:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      code: {type: string}
+                      methode: {type: string, enum: [regle, ia]}
+                      confirme_par: {type: string, nullable: true}
+                      created_at: {type: string, format: date-time}
+
+    AVerifierItem:
+      type: object
+      properties:
+        id: {type: integer, description: id du message}
+        date: {type: string, format: date-time}
+        telephone: {type: string, nullable: true}
+        code_village: {type: string, nullable: true}
+        village: {type: string, nullable: true}
+        texte: {type: string}
+        raison: {type: string, enum: [CONFIANCE_FAIBLE, INTENTION_AMBIGUE, NUMERO_INCONNU, VILLAGE_DOUBTEUX, ERREUR_IA]}
+        analyse:
+          type: object
+          nullable: true
+          properties:
+            intention: {type: string, enum: [PANNE, NAISSANCE, DECES, AUTRE]}
+            equipement: {type: string, nullable: true}
+            confiance: {type: number, minimum: 0, maximum: 1}
+            resume_fr: {type: string}
+            village_cite: {type: string, nullable: true}
+    AVerifierPage:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/AVerifierItem"}}
+        meta: {$ref: "#/components/schemas/Meta"}
+
+    StatsMensuel:
+      type: object
+      properties:
+        mois: {type: string}
+        total_signalements: {type: integer}
+        dossiers_regles: {type: integer}
+        pannes_par_village:
+          type: array
+          items:
+            type: object
+            properties:
+              code_village: {type: string}
+              village: {type: string}
+              pannes: {type: integer}
+        delais_moyens:
+          type: array
+          items:
+            type: object
+            properties:
+              type: {type: string}
+              equipement: {type: string, nullable: true}
+              recus: {type: integer}
+              regles: {type: integer}
+              delai_moyen_jours: {type: number, nullable: true}
+        pre_declarations_transmises:
+          type: object
+          properties:
+            naissances: {type: integer}
+            deces: {type: integer}

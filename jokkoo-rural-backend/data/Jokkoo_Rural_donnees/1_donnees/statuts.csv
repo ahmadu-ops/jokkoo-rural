@@ -1,0 +1,5 @@
+code;libelle;regle
+RECU;Reçu;Signalement enregistré, alerte envoyée au responsable
+RAPPELE;Rappelé;Pas traité après 2 jours : rappel SMS au responsable
+REMONTE;Remonté;Pas traité après 5 jours : alerte au secrétaire municipal
+REGLE;Réglé;"Panne réparée ou dossier d’état civil prêt ; confirmation au relais"

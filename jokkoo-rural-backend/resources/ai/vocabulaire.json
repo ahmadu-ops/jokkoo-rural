@@ -1,0 +1,16 @@
+{
+  "_note": "Mots wolof tirés UNIQUEMENT des 3 exemples fournis par l'équipe, avec le sens déduit de leur étiquette. À FAIRE VALIDER ET COMPLÉTER par un locuteur wolof (a_valider: true).",
+  "termes": [
+    {"mot": "forage", "sens": "forage, point d'eau du village (équipement : forage)", "a_valider": false},
+    {"mot": "lampadaire", "sens": "éclairage public (équipement : lampadaire)", "a_valider": false},
+    {"mot": "école", "sens": "école du village (équipement : ecole)", "a_valider": false},
+    {"mot": "poste de santé", "sens": "poste de santé (équipement : poste_sante)", "a_valider": false},
+    {"mot": "yàqu", "sens": "(wolof) abîmé, en panne", "a_valider": true},
+    {"mot": "ndox", "sens": "(wolof) eau", "a_valider": true},
+    {"mot": "amul", "sens": "(wolof) il n'y a pas, il n'y en a plus", "a_valider": true},
+    {"mot": "juddu", "sens": "(wolof) naître : indique une naissance", "a_valider": true},
+    {"mot": "doom", "sens": "(wolof) enfant", "a_valider": true},
+    {"mot": "faatu", "sens": "(wolof) mourir : indique un décès", "a_valider": true},
+    {"mot": "boroom kër", "sens": "(wolof) chef de famille, maître de maison", "a_valider": true}
+  ]
+}

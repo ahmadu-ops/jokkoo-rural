@@ -1,0 +1,8 @@
+id_responsable;recoit;fonction;structure;nom;telephone;numero_fictif
+RESP-01;forage;Président de l’ASUFOR;ASUFOR;à compléter;221000099001;oui
+RESP-02;lampadaire;Chef du service technique;Mairie de Ndiédieng;à compléter;221000099002;oui
+RESP-03;ecole;Directeur d’école;École du village concerné;à compléter;221000099003;oui
+RESP-04;poste_sante;Infirmier chef de poste;Poste de santé de Ndiédieng;à compléter;221000099004;oui
+RESP-05;autre;Agent référent;Mairie de Ndiédieng;à compléter;221000099005;oui
+RESP-06;etat_civil;Agent d’état civil;Mairie de Ndiédieng;à compléter;221000099006;oui
+RESP-07;escalade;Secrétaire municipal;Mairie de Ndiédieng;à compléter;221000099007;oui

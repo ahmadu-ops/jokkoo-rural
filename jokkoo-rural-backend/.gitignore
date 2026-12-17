@@ -1,0 +1,10 @@
+/vendor
+/node_modules
+.env
+.env.backup
+/storage/*.key
+/storage/app/.bootstrapped
+/public/storage
+/public/hot
+.phpunit.result.cache
+.DS_Store
