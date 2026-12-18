@@ -69,6 +69,7 @@ class DemoReset extends Command
             }
         });
 
+        \App\Support\Temps::reinitialiserDebutDemo();   // départ du temps accéléré (DEMO_TIME_SCALE)
         $jours = round($decalage / 86400, 1);
         $this->info(count($lignes)." signalements rechargés (dates décalées de {$jours} jours).");
         $this->line('Vidés : messages, messages_a_verifier, historique_statuts, analyses_ia, sessions_menu, signalement_liens.');

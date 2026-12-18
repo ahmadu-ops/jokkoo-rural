@@ -40,6 +40,11 @@ if [ "$RUN_BOOTSTRAP" = "true" ]; then
   php artisan migrate --force
   php artisan db:seed --force
 
+  # 5) Tests : phpunit.xml du squelette force SQLite ; on le neutralise pour utiliser PostgreSQL (.env.testing),
+  #    puis on prépare la base jokkoo_test (sans effet bloquant si elle n'existe pas)
+  [ -f phpunit.xml ] && sed -i '/name="DB_CONNECTION"/d;/name="DB_DATABASE"/d;/name="DB_URL"/d' phpunit.xml
+  php artisan migrate --env=testing --force >/dev/null 2>&1 || true
+
   touch storage/app/.bootstrapped
 fi
 

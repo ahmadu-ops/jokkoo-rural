@@ -1,8 +1,7 @@
 <?php
 
-// WOLOF : placeholders. Un locuteur remplace chaque TODO_WO. Tant que la valeur est TODO_WO,
-// le texte français (lang/fr/menu.php) est utilisé à la place (voir App\Services\Textes).
-// Garder les marqueurs :village, :code, :equipement, :libelle, :canal, :statut, :date, :verif tels quels.
+// WOLOF : placeholders. Un locuteur remplace chaque TODO_WO (repli français tant que c'est TODO_WO).
+// Garder les marqueurs :village, :code, :equipement, :libelle, :canal, :statut, :date, :verif, :jours, :responsable, :parent, :total.
 return [
     'oui' => 'TODO_WO',
     'non' => 'TODO_WO',
@@ -35,4 +34,7 @@ return [
     'sms_numero_inconnu' => 'TODO_WO',
     'sms_precision' => 'TODO_WO',
     'sms_reglement' => 'TODO_WO',
+    'sms_rappel' => 'TODO_WO',
+    'sms_escalade' => 'TODO_WO',
+    'sms_doublon' => 'TODO_WO',
 ];

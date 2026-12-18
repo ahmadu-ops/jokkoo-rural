@@ -42,4 +42,8 @@ return [
     'sms_precision' => "Nous n'avons pas bien compris. Précisez : forage, lampadaire, école, poste de santé, naissance ou décès. Un agent a aussi reçu votre message.",
 
     'sms_reglement' => "Dossier :code réglé. Merci pour votre signalement.",
+
+    'sms_rappel' => "Rappel : le dossier :code (:libelle à :village) n'est pas traité depuis :jours jours.",
+    'sms_escalade' => "Escalade : le dossier :code (:libelle à :village) n'est pas réglé après :jours jours. Responsable : :responsable.",
+    'sms_doublon' => "Doublon probable : :code rattaché à :parent (:libelle à :village). Total : :total signalements.",
 ];

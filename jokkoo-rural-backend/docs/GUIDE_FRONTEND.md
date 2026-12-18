@@ -72,9 +72,9 @@ Les statistiques ne comptent que les dossiers que l'utilisateur voit.
 - **Clés = textes** (`NDG-06`, `P-0001`, `RESP-05`) : jamais `parseInt`.
 - **Dates** : ISO 8601 (`2026-11-01T13:28:00+00:00`). Dakar = UTC+0.
 - **Statuts** : `RECU` → `RAPPELE` (après 2 jours) → `REMONTE` (après 5 jours) → `REGLE`.
-  Un agent ne peut passer qu'à `REGLE` (bouton « Marquer comme réglé »). Un dossier réglé ne se rouvre pas.
+  Un agent ne peut passer qu'à `REGLE` (bouton « Marquer comme réglé »). Un dossier réglé ne se rouvre pas. `RAPPELE` et `REMONTE` sont posés automatiquement par le système (acteur `systeme` dans l'historique).
   Envoyer un autre statut répond `422` avec `code: "TRANSITION_INVALIDE"` : afficher `message`.
-- **Doublons** : `nb_signalements > 1` → badge « ×N ». Liens dans le détail (`liens.parent`, `liens.enfants`).
+- **Doublons** : `nb_signalements > 1` → badge « ×N ». Les pannes en double (même village et équipement, dossier ouvert depuis moins de 48 h) sont rattachées AUTOMATIQUEMENT : `liens.parent.methode = "regle"`, `confirme_par = null` ; un agent peut détacher. Liens dans le détail (`liens.parent`, `liens.enfants`).
   `POST /signalements/{code}/lier` `{code_parent}` : refus `422` (champ `code_parent`) si types, équipements ou villages diffèrent, ou si un dossier est réglé.
 - **`lu_par`** : `menu`, `IA`, `MOTS_CLES` (repli sans IA), `AGENT` (validé à la main). Étiquette « analysé par l'IA » pour `IA`.
 - **`message_vocal: true`** : afficher « message vocal à écouter ». La référence du fichier est dans le détail (`message_vocal_ref`) ; il n'y a pas de transcription.

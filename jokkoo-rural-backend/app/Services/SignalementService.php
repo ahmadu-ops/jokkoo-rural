@@ -9,6 +9,8 @@ use App\Models\Signalement;
 use App\Models\TypePanne;
 use App\Models\TypeSignalement;
 use App\Models\Village;
+use App\Support\Temps;
+use Illuminate\Validation\ValidationException;
 use App\Support\Telephone;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -24,7 +26,7 @@ class SignalementService
     /** Préfixe du code par type. */
     public const PREFIXES = ['PAN' => 'P', 'NAI' => 'N', 'DEC' => 'D'];
 
-    public function __construct(private Textes $textes, private SmsOutbox $sms)
+    public function __construct(private Textes $textes, private SmsOutbox $sms, private DoublonService $doublons)
     {
     }
 
@@ -74,7 +76,18 @@ class SignalementService
                 'commentaire' => 'Canal '.$d['canal'].($verifie ? '' : ' ; relais non vérifié (village déclaré par l\'expéditeur)'),
             ]);
 
-            $this->notifier($signalement, $type, $equipement, $verifie);
+            // Panne déjà signalée (même village et équipement, dossier ouvert récent) : rattachement automatique,
+            // visible et annulable par un agent. Jamais pour naissance/décès : deux naissances = deux personnes.
+            $parent = $this->parentDoublon($signalement);
+            if ($parent !== null) {
+                try {
+                    $this->doublons->lier($signalement, $parent, null, 'regle');
+                } catch (ValidationException) {
+                    $parent = null;   // conflit de dernière minute : dossier autonome
+                }
+            }
+
+            $this->notifier($signalement, $type, $equipement, $verifie, $parent);
 
             return $signalement;
         });
@@ -106,15 +119,40 @@ class SignalementService
     }
 
     /** SMS au responsable concerné + accusé de réception au relais (écrits dans `messages`). */
-    private function notifier(Signalement $s, string $type, ?string $equipement, bool $verifie): void
+    private function notifier(Signalement $s, string $type, ?string $equipement, bool $verifie, ?Signalement $parent = null): void
     {
         $libelle = $type === 'PAN'
             ? TypePanne::where('type_equipement', $equipement)->value('libelle')
             : TypeSignalement::where('code', $type)->value('libelle');
 
-        $this->notifierResponsable($s, $libelle, $verifie);
+        if ($parent !== null) {
+            $responsable = Responsable::find($s->id_responsable);
+            if ($responsable?->telephone) {
+                $this->sms->envoyer($responsable->telephone, $this->textes->t('sms_doublon', [
+                    'code' => $s->code, 'parent' => $parent->code, 'libelle' => $libelle,
+                    'village' => Village::where('code', $s->code_village)->value('nom_village'),
+                    'total' => $parent->fresh()->nb_signalements,
+                ]), $s->code);
+            }
+        } else {
+            $this->notifierResponsable($s, $libelle, $verifie);
+        }
 
         $this->sms->envoyer($s->telephone, $this->texteAccuse($type, $s->code), $s->code);
+    }
+
+    /** Plus ancien dossier de panne ouvert, de même village et équipement, reçu dans la fenêtre (et pas lui-même un doublon). */
+    private function parentDoublon(Signalement $s): ?Signalement
+    {
+        if (! config('jokkoo.doublon_auto') || $s->type !== 'PAN') {
+            return null;
+        }
+        $depuis = now()->subSeconds((int) round(Temps::minutes(config('jokkoo.doublon_heures') / 24) * 60));
+
+        return Signalement::where('type', 'PAN')->where('code_village', $s->code_village)->where('equipement', $s->equipement)
+            ->where('statut', '!=', 'REGLE')->where('code', '!=', $s->code)->where('date_reception', '>=', $depuis)
+            ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('signalement_liens')->whereColumn('signalement_liens.code_enfant', 'signalements.code'))
+            ->orderBy('date_reception')->orderBy('code')->first();
     }
 
     /** SMS au responsable du dossier (création, ou réaffectation). */

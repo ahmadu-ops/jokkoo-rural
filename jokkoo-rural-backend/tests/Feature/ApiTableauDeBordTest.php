@@ -266,6 +266,7 @@ class ApiTableauDeBordTest extends TestCase
 
     public function test_lier_et_delier_un_doublon(): void
     {
+        config(['jokkoo.doublon_auto' => false]);   // ici on teste le rattachement MANUEL
         $parent = $this->creerPanne('forage');
         $enfant = $this->creerPanne('forage');
         $autreVillage = $this->creerPanne('forage', 'NDG-02');

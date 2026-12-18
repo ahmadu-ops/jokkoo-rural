@@ -12,6 +12,11 @@ return [
     // Jours calendaires (à confirmer avec la mairie)
     'rappel_jours' => (int) env('RAPPEL_JOURS', 2),
     'escalade_jours' => (int) env('ESCALADE_JOURS', 5),
+    'escalade_active' => filter_var(env('ESCALADE_ACTIVE', true), FILTER_VALIDATE_BOOLEAN),
+
+    // Doublons de pannes rattachés automatiquement (même village, même équipement, dossier ouvert récent)
+    'doublon_auto' => filter_var(env('DOUBLON_AUTO', true), FILTER_VALIDATE_BOOLEAN),
+    'doublon_heures' => (int) env('DOUBLON_HEURES', 48),
 
     // Nombre de minutes que dure "1 jour" en démo ; null = temps réel
     'demo_time_scale' => env('DEMO_TIME_SCALE') ? (float) env('DEMO_TIME_SCALE') : null,
