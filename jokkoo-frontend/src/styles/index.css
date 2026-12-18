@@ -35,3 +35,6 @@
   main { padding: 0 !important; overflow: visible !important; }
   .carte { box-shadow: none; break-inside: avoid; }
 }
+
+/* Anneau de la Mairie : jamais rempli, jamais cliquable (la commune doit rester visible dessous) */
+.anneau-mairie { fill: none !important; fill-opacity: 0 !important; pointer-events: none; }

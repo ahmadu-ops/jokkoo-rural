@@ -68,13 +68,13 @@ export default function Carte() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="carte relative h-[520px] overflow-hidden p-0">
+        <div className="carte relative h-[calc(100vh-19rem)] min-h-[440px] overflow-hidden p-0">
           {villages.isError ? <Erreur erreur={villages.error} surReessayer={() => villages.refetch()} />
             : villages.data ? <CarteVillages villages={villages.data} commune={commune.data} />
             : <Squelette className="h-full w-full" />}
-          <div className="absolute bottom-3 left-3 z-[1000] rounded-lg border border-line bg-white/95 px-3 py-2 text-xs shadow-soft" aria-label="Légende">
+          <div className="absolute bottom-3 left-3 right-3 z-[1000] flex flex-wrap gap-x-4 gap-y-0.5 rounded-lg border border-line bg-white/95 px-3 py-1.5 text-xs shadow-soft" aria-label="Légende">
             {([['var(--map-rouge)', 'Panne en cours'], ['var(--map-orange)', 'Naissance/décès à traiter'], ['var(--map-vert)', 'Réglé depuis moins de 24 h'], ['var(--map-gris)', 'Rien à signaler']] as const).map(([c, l]) => (
-              <div key={l} className="flex items-center gap-2 py-0.5"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: c }} aria-hidden />{l}</div>
+              <div key={l} className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: c }} aria-hidden />{l}</div>
             ))}
           </div>
         </div>

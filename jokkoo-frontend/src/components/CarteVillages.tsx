@@ -1,8 +1,9 @@
 // Carte des villages : fonctionne SANS Internet (fond sable + polygone de la commune).
 // Les tuiles OpenStreetMap sont un plus : si elles ne chargent pas, rien ne s'affiche en erreur.
-import { Fragment, useMemo } from 'react';
-import { CircleMarker, GeoJSON, MapContainer, Popup, TileLayer, Tooltip } from 'react-leaflet';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
+import { CircleMarker, GeoJSON, MapContainer, Pane, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { Link } from 'react-router-dom';
+import { geoJSON } from 'leaflet';
 import type { LatLngBoundsExpression, PathOptions } from 'leaflet';
 import type { CommuneFeature, Couleur, VillagesGeoJSON } from '../api/types';
 
@@ -11,6 +12,27 @@ const RAYONS: Record<Couleur, number> = { gris: 5, rouge: 8, orange: 8, vert: 8 
 const CODE_MAIRIE = 'NDG-36'; // Ndiédieng
 
 const styleCommune: PathOptions = { fillColor: '#EFE7D8', fillOpacity: 1, color: '#143B29', weight: 1.5 };
+
+/**
+ * Cadre la vue UNE SEULE FOIS sur la commune entière (le rafraîchissement automatique ne recadre jamais)
+ * et recalcule la taille de la carte quand son conteneur change (sinon des bords restent coupés).
+ */
+function AjusterVue({ commune }: { commune?: CommuneFeature }) {
+  const map = useMap();
+  const fait = useRef(false);
+  useEffect(() => {
+    map.invalidateSize();
+    if (fait.current || !commune) return;
+    const b = geoJSON(commune as never).getBounds();
+    if (b.isValid()) { map.fitBounds(b, { padding: [24, 24] }); fait.current = true; }
+  }, [map, commune]);
+  useEffect(() => {
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(map.getContainer());
+    return () => ro.disconnect();
+  }, [map]);
+  return null;
+}
 
 export default function CarteVillages({ villages, commune }: { villages: VillagesGeoJSON; commune?: CommuneFeature }) {
   const bornes = useMemo<LatLngBoundsExpression>(() => {
@@ -27,7 +49,11 @@ export default function CarteVillages({ villages, commune }: { villages: Village
   return (
     <MapContainer bounds={bornes} className="h-full w-full rounded-xl" scrollWheelZoom aria-label="Carte des villages de la commune">
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OpenStreetMap" opacity={0.55} errorTileUrl="" />
-      {commune && <GeoJSON key="commune" data={commune as never} style={() => styleCommune} interactive={false} />}
+      <AjusterVue commune={commune} />
+      {/* La commune est dans un panneau SOUS les points (350 < 400) : jamais au-dessus */}
+      <Pane name="commune" style={{ zIndex: 350 }}>
+        {commune && <GeoJSON key="commune" data={commune as never} style={() => styleCommune} interactive={false} />}
+      </Pane>
 
       {ordonnes.map((f) => {
         const p = f.properties;
@@ -51,11 +77,15 @@ export default function CarteVillages({ villages, commune }: { villages: Village
         );
       })}
 
-      {mairie && (
-        <CircleMarker center={[mairie.geometry.coordinates[1], mairie.geometry.coordinates[0]]} radius={14} interactive={false} pathOptions={{ color: '#143B29', weight: 2, fill: false }}>
-          <Tooltip permanent direction="bottom" offset={[0, 14]} className="etiquette-mairie">Mairie</Tooltip>
-        </CircleMarker>
-      )}
+      {/* Mairie : anneau de 14 PIXELS, sans remplissage, au-dessus de tout, non cliquable */}
+      <Pane name="mairie" style={{ zIndex: 450 }}>
+        {mairie && (
+          <CircleMarker center={[mairie.geometry.coordinates[1], mairie.geometry.coordinates[0]]} radius={14} interactive={false}
+            pathOptions={{ color: '#143B29', weight: 2, fill: false, fillOpacity: 0, className: 'anneau-mairie' }}>
+            <Tooltip permanent direction="bottom" offset={[0, 14]} className="etiquette-mairie">Mairie</Tooltip>
+          </CircleMarker>
+        )}
+      </Pane>
     </MapContainer>
   );
 }
