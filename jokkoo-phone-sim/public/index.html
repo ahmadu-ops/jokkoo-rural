@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#143B29"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Jokkoo – Simulateur de téléphone</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="style.css"></head>
+<body><div id="banner" hidden></div>
+<main>
+<section id="phone-wrap"><div id="phone">
+  <div id="screen"><div id="status"><span id="net">Jokkoo Réseau</span><span id="clock"></span></div>
+  <div id="notif" hidden></div><div id="view"></div></div>
+  <div id="who">Aucun téléphone choisi</div>
+  <div id="pad">
+    <button id="callbtn" class="call">Appeler</button><button id="hangbtn" class="hang">Raccrocher</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button data-k="*">*</button><button data-k="0">0</button><button data-k="#">#</button>
+  </div></div></section>
+<aside>
+  <details open class="card"><summary>Quel téléphone suis-je ?</summary>
+    <input id="q" type="search" placeholder="Chercher un relais, village, numéro…" autocomplete="off">
+    <div id="list"></div>
+    <div class="row"><button id="unk">Numéro inconnu (22100999999)</button></div>
+    <form id="free" class="row"><input id="num" inputmode="tel" placeholder="Saisir un numéro"><button>OK</button></form>
+  </details>
+  <details open class="card"><summary>Scénarios rapides</summary><div id="scn" class="muted">—</div><div id="sc"></div></details>
+  <details class="card" id="jd"><summary>Journal technique</summary><div id="jr"></div></details>
+</aside></main>
+<script type="module" src="app.js"></script></body></html>

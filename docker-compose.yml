@@ -96,13 +96,13 @@ services:
   #     VITE_API_URL: http://localhost:8000/api      # appelé depuis le NAVIGATEUR : localhost, pas "web"
   #   depends_on: [web]
   #
-  # phone-sim:
-  #   build: ./jokkoo-phone-sim
-  #   ports: ["8081:8081"]
-  #   environment:
-  #     BACKEND_URL: http://web/api                  # appelé depuis le CONTENEUR : "web" (réseau compose)
-  #     WEBHOOK_SECRET: change-me-demo-secret        # doit être égal à WEBHOOK_SECRET du backend
-  #   depends_on: [web]
+  phone-sim:
+    build: ./jokkoo-phone-sim
+    ports: ["8081:8081"]
+    environment:
+      BACKEND_URL: http://web/api                  # appelé depuis le CONTENEUR : "web" (réseau compose)
+      WEBHOOK_SECRET: change-me-demo-secret        # doit être égal à WEBHOOK_SECRET du backend
+    depends_on: [web]
 
 volumes:
   pgdata:
