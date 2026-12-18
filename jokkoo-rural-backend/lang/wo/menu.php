@@ -34,4 +34,5 @@ return [
     'voix_fin' => 'TODO_WO',
     'sms_numero_inconnu' => 'TODO_WO',
     'sms_precision' => 'TODO_WO',
+    'sms_reglement' => 'TODO_WO',
 ];

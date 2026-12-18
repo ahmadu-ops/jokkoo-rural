@@ -11,6 +11,11 @@ class SignalementLien extends Model
     public const UPDATED_AT = null;
     protected $guarded = [];
 
+    public function confirmePar(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'confirme_par');
+    }
+
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Signalement::class, 'code_parent', 'code');

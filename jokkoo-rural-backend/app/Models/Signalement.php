@@ -19,6 +19,20 @@ class Signalement extends ModeleTable
         'date_reglement' => 'datetime',
     ];
 
+    /** Naissance ou décès : PRÉ-DÉCLARATION soumise à la confidentialité (détail réservé à l'agent d'état civil). */
+    public function estEtatCivil(): bool
+    {
+        return in_array($this->type, ['NAI', 'DEC'], true);
+    }
+
+    /** Dossiers qu'un utilisateur a le droit de voir (cloisonnement par rôle). */
+    public function scopeVisiblePar(\Illuminate\Database\Eloquent\Builder $q, User $user): \Illuminate\Database\Eloquent\Builder
+    {
+        return $user->voitTousLesDossiers()
+            ? $q
+            : $q->where('signalements.id_responsable', $user->id_responsable ?? '__aucun__');
+    }
+
     public function village(): BelongsTo
     {
         return $this->belongsTo(Village::class, 'code_village', 'code');

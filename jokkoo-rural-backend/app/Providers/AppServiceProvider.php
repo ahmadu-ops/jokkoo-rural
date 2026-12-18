@@ -31,11 +31,21 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
+        // Les ressources JSON uniques sont renvoyées SANS enveloppe {data: ...} (le contrat d'API les veut à plat)
+        \Illuminate\Http\Resources\Json\JsonResource::withoutWrapping();
+
+        // Connexion : 10 essais par minute pour un même couple email + IP (anti force brute)
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by(strtolower((string) $request->input('email')).'|'.$request->ip())
+            ->response(fn () => response()->json([
+                'message' => 'Trop de requêtes, réessayez dans une minute',
+                'code' => 'TROP_DE_REQUETES',
+            ], 429)));
+
         // Limitation de débit des webhooks et du simulateur (par IP) : 300 requêtes / minute.
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(300)->by($request->ip())
             ->response(fn () => response()->json([
                 'message' => 'Trop de requêtes, réessayez dans une minute.',
-                'code' => 'trop_de_requetes',
+                'code' => 'TROP_DE_REQUETES',
             ], 429)));
     }
 }

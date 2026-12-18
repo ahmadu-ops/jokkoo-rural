@@ -1,6 +1,6 @@
 # Jokkoo Rural : backend (Laravel 13)
 
-Hackathon JDL 2026, thème 02. **État : phase 3** (phase 1 : Docker, base, modèles ; phase 2 : menu USSD/APPEL ; phase 3 : SMS, IA Gemini, repli par mots-clés, `ai:evaluate`).
+Hackathon JDL 2026, thème 02. **État : phase 4** (phase 1 : Docker, base, modèles ; phase 2 : menu USSD/APPEL ; phase 3 : SMS, IA, mots-clés ; phase 4 : API du tableau de bord, rôles, documentation).
 Le README complet (variables, scénario de démo, limites) viendra en phase 6.
 
 ## Lancer
@@ -82,3 +82,18 @@ docker compose exec app php artisan ai:evaluate resources/ai/evaluation_exemple.
 ```
 
 CSV : `message;intention_attendue;equipement_attendu`. Le rapport donne la précision, la matrice de confusion, les erreurs, le % de repli et de cas incertains. Pour une vraie mesure, il faut un fichier de messages annotés par un locuteur wolof, **différents des exemples du prompt**.
+
+## API du tableau de bord (phase 4)
+
+- **Documentation pour le développeur frontend** : `docs/GUIDE_FRONTEND.md` (démarrage, rôles, erreurs, carte, écrans), `docs/openapi.yaml` (contrat complet, importable dans Postman/Insomnia/Swagger UI), `docs/types.ts` (types TypeScript) et `docs/exemple_client.ts` (client `fetch`).
+- Mock sans backend : `npx @stoplight/prism-cli mock docs/openapi.yaml -p 4010`.
+- Authentification Sanctum (token de 12 h). Erreurs toujours au format `{message, code, erreurs?}`.
+- Rôles : `admin`, `secretaire`, `agent_technique` voient tous les dossiers ; `responsable` et `agent_etat_civil` seulement les leurs ; **seul l'agent d'état civil voit le détail des naissances/décès**, et ses consultations sont écrites dans `journal_acces`. Un dossier hors périmètre répond 404.
+- Un agent ne peut passer un dossier qu'à `REGLE` ; `RAPPELE` et `REMONTE` seront posés par le planificateur (phase 5).
+- Couleur de carte `vert` : aucun dossier ouvert dans le village et un dossier réglé depuis moins de 24 h.
+
+```bash
+curl -s -X POST localhost:8000/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"secretaire@jokkoo.test","password":"jokkoo-demo-2026"}'
+curl -s localhost:8000/api/signalements?par_page=5 -H 'Authorization: Bearer <token>'
+```

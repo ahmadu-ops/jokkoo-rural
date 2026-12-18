@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Jokkoo Rural - API
-  version: "1.0.0"
+  version: "1.1.0"
   description: |
     API du tableau de bord Jokkoo Rural (commune de Ndiédieng, 58 villages, 116 relais).
 
@@ -18,8 +18,24 @@ info:
     - Données de démo uniquement fictives (téléphones en 22100...). Les dates des exemples sont celles du fichier de démo brut ;
       après `demo:reset` elles sont décalées pour finir "il y a 1 heure".
 
-    Statut d'implémentation : le contrat est complet dès maintenant ; le backend le sert au fil des phases.
-    Les points marqués **(à venir)** peuvent encore évoluer en AJOUT de champs.
+    Statut : toutes les routes de ce document sont servies par le backend.
+
+    **Journal des changements** (additions seulement, rien de renommé)
+    - 1.1.0 : valeur de couleur `vert` servie ; `droits.voir_a_verifier` et `droits.gerer_doublons` dans `GET /me` ;
+      `message_vocal_ref` dans le détail d'un dossier ; schémas précis pour `/types` ; action `record`, champ `recording` et champ `texte` des actions `play` (canal appel).
+
+    ## Qui voit quoi (rôles)
+
+    | Rôle | Dossiers visibles | Détail naissance/décès | Peut |
+    |---|---|---|---|
+    | `admin` | tous | masqué | tout, y compris créer/modifier/supprimer relais et responsables |
+    | `secretaire` | tous | masqué | marquer réglé, réaffecter, rattacher des doublons, traiter « à vérifier » |
+    | `agent_technique` | tous | masqué | idem secrétaire |
+    | `agent_etat_civil` | uniquement les naissances/décès (RESP-06) | **visible** (accès journalisé) | marquer réglé, doublons, traiter « à vérifier » |
+    | `responsable` | uniquement ses dossiers (`id_responsable`) | n'en a pas | marquer réglé, doublons (pas de réaffectation, pas « à vérifier ») |
+
+    Un dossier hors de votre périmètre répond **404** (on ne révèle pas qu'il existe). Une action interdite sur un dossier visible répond **403**.
+    La carte, les référentiels (`/villages`, `/relais`, `/responsables`, `/types`) sont lisibles par tous les rôles connectés ; les statistiques sont calculées sur les dossiers visibles.
 servers:
   - url: http://localhost:8000/api
     description: Démo locale
@@ -53,6 +69,7 @@ paths:
     post:
       tags: [Auth]
       summary: Connexion
+      description: "Le token est valable 12 heures (ensuite 401, il faut se reconnecter). Limité à 10 essais par minute pour un même email et une même IP (sinon 429)."
       security: []
       requestBody:
         required: true
@@ -115,7 +132,7 @@ paths:
       summary: Les 58 villages en GeoJSON avec leur couleur
       description: |
         Source : vue SQL `carte_villages`. Couleurs : `rouge` (panne en cours, prioritaire), `orange` (naissance/décès à traiter),
-        `vert` **(à venir)** (réglé depuis moins de 24 h), `gris` (rien à signaler). Voir `docs/GUIDE_FRONTEND.md` pour la charte.
+        `vert` (aucun dossier ouvert, mais un dossier réglé depuis moins de 24 h), `gris` (rien à signaler). Voir `docs/GUIDE_FRONTEND.md` pour la charte.
         Coordonnées GeoJSON = [longitude, latitude].
       responses:
         "200":
@@ -302,7 +319,7 @@ paths:
               type: object
               required: [statut]
               properties:
-                statut: {type: string, enum: [REGLE]}
+                statut: {type: string, enum: [RECU, RAPPELE, REMONTE, REGLE], description: "Seule la valeur REGLE est acceptée depuis un agent ; une autre valeur connue répond 422 TRANSITION_INVALIDE, une valeur inconnue 422 VALIDATION"}
                 commentaire: {type: string, maxLength: 500}
             example: {statut: REGLE, commentaire: Pompe remplacée par l'équipe technique}
       responses:
@@ -392,6 +409,7 @@ paths:
       tags: [À vérifier]
       summary: Messages que le système n'a pas osé classer seul
       description: |
+        Réservé à `admin`, `secretaire`, `agent_technique`, `agent_etat_civil` (sinon 403). Seuls les messages `a_traiter` sont listés, du plus récent au plus ancien.
         Messages SMS à faible confiance, intention ambiguë, numéro inconnu ou village douteux.
         Aucun signalement n'est créé tant qu'un agent n'a pas validé.
       parameters:
@@ -468,6 +486,7 @@ paths:
         "204": {description: Écarté}
         "403": {$ref: "#/components/responses/Interdit"}
         "404": {$ref: "#/components/responses/Introuvable"}
+        "422": {$ref: "#/components/responses/Validation"}
 
   /stats/mensuel:
     get:
@@ -880,6 +899,8 @@ components:
                 changer_statut: {type: boolean}
                 affecter: {type: boolean}
                 gerer_referentiels: {type: boolean}
+                voir_a_verifier: {type: boolean, description: "Accès à la page « À vérifier » (sinon 403)"}
+                gerer_doublons: {type: boolean}
 
     Village:
       type: object
@@ -898,7 +919,7 @@ components:
         role: {type: string, enum: [chef_de_village, relais_sante]}
         priorite: {type: integer}
         code_village: {type: string}
-        telephone: {type: string, nullable: true, description: Peut être masqué selon le rôle}
+        telephone: {type: string, nullable: true, description: "Toujours fourni, sauf dans le détail masqué d'un dossier d'état civil (alors relais = null)"}
         actif: {type: boolean}
     RelaisEntree:
       type: object
@@ -931,10 +952,31 @@ components:
     Types:
       type: object
       properties:
-        types_signalement: {type: array, items: {type: object}}
-        types_panne: {type: array, items: {type: object}}
-        statuts: {type: array, items: {type: object}}
-        canaux: {type: array, items: {type: object}}
+        types_signalement:
+          type: array
+          items:
+            type: object
+            properties: {code: {type: string, enum: [NAI, DEC, PAN]}, libelle: {type: string}, touche_ussd: {type: integer}}
+        types_panne:
+          type: array
+          items:
+            type: object
+            properties:
+              type_equipement: {type: string, enum: [forage, lampadaire, ecole, poste_sante, autre]}
+              libelle: {type: string}
+              touche_ussd: {type: integer}
+              id_responsable: {type: string}
+        statuts:
+          type: array
+          description: Dans l'ordre du cycle de vie
+          items:
+            type: object
+            properties: {code: {type: string, enum: [RECU, RAPPELE, REMONTE, REGLE]}, libelle: {type: string}}
+        canaux:
+          type: array
+          items:
+            type: object
+            properties: {code: {type: string, enum: [SMS, USSD, APPEL]}, libelle: {type: string}}
 
     GeoJSONFeature:
       type: object
@@ -1009,6 +1051,7 @@ components:
           properties:
             texte: {type: string, nullable: true}
             relais_verifie: {type: boolean, description: "false = numéro inconnu, village déclaré par l'expéditeur"}
+            message_vocal_ref: {type: string, nullable: true, description: "Référence du fichier audio (canal appel). null si masqué ou sans message vocal"}
             relais:
               nullable: true
               type: object
@@ -1040,7 +1083,15 @@ components:
             liens:
               type: object
               properties:
-                parent: {type: object, nullable: true}
+                parent:
+                  nullable: true
+                  type: object
+                  description: Le dossier auquel celui-ci est rattaché (null s'il n'est pas un doublon)
+                  properties:
+                    code: {type: string}
+                    methode: {type: string, enum: [regle, ia]}
+                    confirme_par: {type: string, nullable: true, description: Nom de l'agent qui a confirmé}
+                    created_at: {type: string, format: date-time}
                 enfants:
                   type: array
                   items:

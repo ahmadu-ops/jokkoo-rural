@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\TransitionInvalide;
 use App\Models\HistoriqueStatut;
 use App\Models\Responsable;
 use App\Models\Signalement;
@@ -111,6 +112,19 @@ class SignalementService
             ? TypePanne::where('type_equipement', $equipement)->value('libelle')
             : TypeSignalement::where('code', $type)->value('libelle');
 
+        $this->notifierResponsable($s, $libelle, $verifie);
+
+        $this->sms->envoyer($s->telephone, $this->texteAccuse($type, $s->code), $s->code);
+    }
+
+    /** SMS au responsable du dossier (création, ou réaffectation). */
+    public function notifierResponsable(Signalement $s, ?string $libelle = null, ?bool $verifie = null): void
+    {
+        $libelle ??= $s->type === 'PAN'
+            ? TypePanne::where('type_equipement', $s->equipement)->value('libelle')
+            : TypeSignalement::where('code', $s->type)->value('libelle');
+        $verifie ??= (bool) $s->relais_verifie;
+
         $responsable = Responsable::find($s->id_responsable);
         if ($responsable?->telephone) {
             $this->sms->envoyer($responsable->telephone, $this->textes->t('sms_responsable', [
@@ -121,8 +135,73 @@ class SignalementService
                 'verif' => $verifie ? '' : $this->textes->t('relais_non_verifie'),
             ]), $s->code);
         }
+    }
 
-        $this->sms->envoyer($s->telephone, $this->texteAccuse($type, $s->code), $s->code);
+    /**
+     * Transitions autorisées. Un agent ne peut que RÉGLER ; RAPPELÉ et REMONTÉ sont posés par le système
+     * (planificateur, phase 5). Un dossier réglé ne se rouvre pas (v1).
+     */
+    private const TRANSITIONS_AGENT = ['RECU' => ['REGLE'], 'RAPPELE' => ['REGLE'], 'REMONTE' => ['REGLE'], 'REGLE' => []];
+    private const TRANSITIONS_SYSTEME = ['RECU' => ['RAPPELE', 'REMONTE'], 'RAPPELE' => ['REMONTE'], 'REMONTE' => [], 'REGLE' => []];
+
+    /** @throws TransitionInvalide */
+    public function changerStatut(Signalement $s, string $nouveau, string $acteur, ?string $commentaire = null, bool $parSysteme = false): Signalement
+    {
+        return DB::transaction(function () use ($s, $nouveau, $acteur, $commentaire, $parSysteme) {
+            $s = Signalement::whereKey($s->code)->lockForUpdate()->firstOrFail();   // évite deux changements simultanés
+            $ancien = $s->statut;
+            $permises = ($parSysteme ? self::TRANSITIONS_SYSTEME : self::TRANSITIONS_AGENT)[$ancien] ?? [];
+            if (! in_array($nouveau, $permises, true)) {
+                throw new TransitionInvalide("Transition interdite : $ancien → $nouveau");
+            }
+
+            $maintenant = now();
+            $s->statut = $nouveau;
+            match ($nouveau) {
+                'RAPPELE' => $s->date_rappel = $maintenant,
+                'REMONTE' => $s->date_remontee = $maintenant,
+                'REGLE' => $s->date_reglement = $maintenant,
+                default => null,
+            };
+            $s->save();
+
+            HistoriqueStatut::create([
+                'code_signalement' => $s->code,
+                'acteur' => $acteur,
+                'action' => ['RAPPELE' => 'rappel', 'REMONTE' => 'escalade', 'REGLE' => 'reglement'][$nouveau] ?? 'changement_statut',
+                'ancien_statut' => $ancien,
+                'nouveau_statut' => $nouveau,
+                'commentaire' => $commentaire,
+            ]);
+
+            if ($nouveau === 'REGLE' && $s->telephone) {   // confirmation au relais
+                $this->sms->envoyer($s->telephone, $this->textes->t('sms_reglement', ['code' => $s->code]), $s->code);
+            }
+
+            return $s;
+        });
+    }
+
+    /** Réaffectation exceptionnelle (l'affectation normale est automatique). */
+    public function affecter(Signalement $s, string $idResponsable, string $acteur): Signalement
+    {
+        return DB::transaction(function () use ($s, $idResponsable, $acteur) {
+            $ancien = $s->id_responsable;
+            $s->id_responsable = $idResponsable;
+            $s->save();
+
+            HistoriqueStatut::create([
+                'code_signalement' => $s->code,
+                'acteur' => $acteur,
+                'action' => 'affectation',
+                'ancien_statut' => $s->statut,
+                'nouveau_statut' => $s->statut,
+                'commentaire' => "Réaffecté de $ancien à $idResponsable",
+            ]);
+            $this->notifierResponsable($s);
+
+            return $s;
+        });
     }
 
     /** Texte de l'accusé de réception envoyé au relais (aussi renvoyé en réponse du webhook SMS). */

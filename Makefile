@@ -11,13 +11,13 @@ fresh:         ## REPART DE ZÉRO : supprime le volume de la base puis recharge 
 	docker compose down -v
 	docker compose up -d --build
 
-test:          ## Lance les tests sur la base jokkoo_test
+test:          ## Tests du backend (base jokkoo_test)
 	docker compose exec app sh -c "php artisan migrate --env=testing --force && php artisan test"
 
 logs:          ## Suit les journaux
 	docker compose logs -f --tail=100
 
-shell:         ## Shell dans le conteneur applicatif
+shell:         ## Shell dans le conteneur de l'API
 	docker compose exec app bash
 
 demo-reset:    ## Recharge les 48 signalements de démo (dates décalées à aujourd'hui)

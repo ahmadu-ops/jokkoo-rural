@@ -16,7 +16,7 @@ class VerifierSecretWebhook
 
         // Secret non configuré => on refuse tout (jamais d'accès ouvert par oubli)
         if ($attendu === '' || ! hash_equals($attendu, $recu)) {
-            return response()->json(['message' => 'Secret de webhook invalide.', 'code' => 'non_authentifie'], 401);
+            return response()->json(['message' => 'Secret de webhook invalide.', 'code' => 'NON_AUTHENTIFIE'], 401);
         }
 
         return $next($request);
