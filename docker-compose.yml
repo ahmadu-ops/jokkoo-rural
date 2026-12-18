@@ -88,14 +88,14 @@ services:
       app:
         condition: service_healthy
 
-  # --- À activer quand chaque projet a son Dockerfile (adapter port et variables à votre stack) ---
-  # frontend:
-  #   build: ./jokkoo-frontend
-  #   ports: ["3000:3000"]
-  #   environment:
-  #     VITE_API_URL: http://localhost:8000/api      # appelé depuis le NAVIGATEUR : localhost, pas "web"
-  #   depends_on: [web]
-  #
+
+  frontend:
+    build: ./jokkoo-frontend
+    ports: ["3000:80"]
+    environment:
+      VITE_API_URL: http://localhost:8000/api      # appelé depuis le NAVIGATEUR : localhost, pas "web"
+    depends_on: [web]
+  
   phone-sim:
     build: ./jokkoo-phone-sim
     ports: ["8081:8081"]
