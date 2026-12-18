@@ -1,0 +1,27 @@
+/* Charte graphique : seul endroit à modifier pour changer la palette.
+   Seule couleur confirmée (site Ndiédieng Connect) : --brand-900 #143B29. */
+:root {
+  /* Marque */
+  --brand-900: #143B29;
+  --brand-800: #1B4D37;
+  --brand-700: #236246;
+  --brand-500: #3C8A5F;
+  --brand-100: #E3EEE7;
+  --brand-50:  #F1F7F3;
+  --ocre-500:  #C58B2B;
+  --sable-50:  #FAF7F0;
+  --sable-100: #F5EFE2;
+  --sable-200: #EADFC8;
+  --commune-fond: #EFE7D8;
+  --ink-900: #16211B;
+  --ink-600: #4A5A51;
+  --ink-300: #A7B2AB;
+  --line:    #DDE3DE;
+  /* Carte : couleurs d'état des villages (elles portent le sens, ne pas changer) */
+  --map-gris: #9AA3AB; --map-rouge: #D9412B; --map-orange: #E8920C; --map-vert: #2A9D5C;
+  /* Pastilles de statut */
+  --st-recu-bg: #E6EFF9;    --st-recu: #2B6CB0;
+  --st-rappele-bg: #FDF1DD; --st-rappele: #B45F06;
+  --st-remonte-bg: #FCE8E6; --st-remonte: #B42318;
+  --st-regle-bg: #E3F3EA;   --st-regle: #1E7F4D;
+}

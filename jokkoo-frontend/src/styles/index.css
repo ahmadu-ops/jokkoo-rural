@@ -1,0 +1,37 @@
+@import './tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-sable-50 text-ink-900 antialiased; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  h1, h2, h3 { @apply font-semibold; }
+  :focus-visible { outline: 2px solid var(--ocre-500); outline-offset: 2px; }
+}
+@layer components {
+  .carte { @apply bg-white border border-line rounded-xl shadow-soft; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primaire { @apply btn bg-brand-900 text-white hover:bg-brand-700; }
+  .btn-second { @apply btn bg-white border border-line text-ink-900 hover:bg-brand-50; }
+  .btn-danger { @apply btn bg-white border border-[var(--st-remonte)] text-[var(--st-remonte)] hover:bg-[var(--st-remonte-bg)]; }
+  .champ { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm placeholder:text-ink-300; }
+  .etiquette { @apply block text-xs font-medium text-ink-600 mb-1; }
+  .erreur-champ { @apply text-xs mt-1; color: var(--st-remonte); }
+  .squelette { @apply animate-pulse rounded-lg bg-sable-200; }
+}
+
+/* Carte */
+.leaflet-container { background: var(--commune-fond); font-family: inherit; }
+@keyframes pouls { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.6); opacity: 0; } }
+.point-rouge-halo { animation: pouls 1.8s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+.etiquette-mairie { background: transparent; border: 0; box-shadow: none; font-weight: 700; color: var(--brand-900); }
+.etiquette-mairie::before { display: none; }
+
+/* Impression (bilan mensuel) */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  main { padding: 0 !important; overflow: visible !important; }
+  .carte { box-shadow: none; break-inside: avoid; }
+}
