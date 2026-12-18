@@ -6,7 +6,6 @@ use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\ErreurApi;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
-use Throwable;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(

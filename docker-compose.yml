@@ -38,6 +38,7 @@ services:
       DB_PORT: "5432"
     volumes:
       - ./jokkoo-rural-backend:/var/www/html
+      - vendor:/var/www/html/vendor   # volume nommé : lecture rapide (le dossier vendor/ du disque n'est plus utilisé)
     depends_on:
       db:
         condition: service_healthy
@@ -68,6 +69,7 @@ services:
       DB_HOST: db
     volumes:
       - ./jokkoo-rural-backend:/var/www/html
+      - vendor:/var/www/html/vendor   # volume nommé : lecture rapide (le dossier vendor/ du disque n'est plus utilisé)
     depends_on:
       app:
         condition: service_healthy
@@ -81,6 +83,7 @@ services:
       DB_HOST: db
     volumes:
       - ./jokkoo-rural-backend:/var/www/html
+      - vendor:/var/www/html/vendor   # volume nommé : lecture rapide (le dossier vendor/ du disque n'est plus utilisé)
     depends_on:
       app:
         condition: service_healthy
@@ -103,3 +106,4 @@ services:
 
 volumes:
   pgdata:
+  vendor:

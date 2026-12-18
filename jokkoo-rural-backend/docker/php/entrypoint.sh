@@ -13,18 +13,23 @@ if [ "$RUN_BOOTSTRAP" = "true" ]; then
     sh scripts/bootstrap-laravel.sh
   fi
 
-  # 2) Dépendances. On supprime d'abord les caches de découverte des paquets : s'ils sont périmés
-  #    (vendor/ reconstruit, paquet ajouté ou absent), artisan plante avec « Class ... ServiceProvider not found ».
   mkdir -p bootstrap/cache storage/app storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
-  rm -f bootstrap/cache/packages.php bootstrap/cache/services.php bootstrap/cache/config.php
-  composer install --no-interaction --prefer-dist --no-scripts
-  composer show laravel/sanctum >/dev/null 2>&1 || composer require laravel/sanctum --no-interaction --no-scripts
-  php artisan package:discover --ansi
 
-  # Sanctum : migration des tokens et configuration, si pas encore publiées
-  if ! ls database/migrations/*personal_access_tokens* >/dev/null 2>&1; then
-    php artisan vendor:publish --provider="Laravel\\Sanctum\\SanctumServiceProvider" --force
+  # 2) Dépendances : seulement si vendor/ manque ou si composer.json / composer.lock ont changé
+  hash_deps() { cat composer.json composer.lock 2>/dev/null | md5sum | cut -d' ' -f1; }
+  if [ ! -f vendor/autoload.php ] || [ "$(cat vendor/.deps-hash 2>/dev/null)" != "$(hash_deps)" ]; then
+    # caches de découverte périmés => « Class ... ServiceProvider not found »
+    rm -f bootstrap/cache/packages.php bootstrap/cache/services.php bootstrap/cache/config.php
+    composer install --no-interaction --prefer-dist --no-scripts
+    composer show laravel/sanctum >/dev/null 2>&1 || composer require laravel/sanctum --no-interaction --no-scripts
+    php artisan package:discover --ansi
+    hash_deps > vendor/.deps-hash
   fi
+
+  # Sanctum : la migration des tokens est fournie (database/migrations/..._creer_table_tokens_api.php).
+  # On supprime toute copie publiée par vendor:publish (elle échouerait si la table existe déjà).
+  rm -f database/migrations/*_create_personal_access_tokens_table.php
+  [ -f config/sanctum.php ] || php artisan vendor:publish --provider="Laravel\\Sanctum\\SanctumServiceProvider" --tag=sanctum-config --force
 
   # 3) Clé d'application
   grep -q '^APP_KEY=base64:' .env || php artisan key:generate --force
